@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream-100 text-pine-950 antialiased;
+  }
+
+  ::selection {
+    @apply bg-pine-200 text-pine-950;
+  }
+
+  /* Видимый фокус для клавиатурной навигации */
+  :focus-visible {
+    @apply outline-none ring-2 ring-gold-500 ring-offset-2 ring-offset-cream-100;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-pine-700 text-cream-50 hover:bg-pine-800 active:bg-pine-900;
+  }
+
+  .btn-secondary {
+    @apply btn border border-pine-300 bg-white/70 text-pine-800 hover:border-pine-500 hover:bg-white;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold-500 text-pine-950 hover:bg-gold-400;
+  }
+
+  .btn-whatsapp {
+    @apply btn bg-[#25d366] text-white hover:bg-[#1fb958];
+  }
+
+  .card {
+    @apply rounded-2xl border border-pine-100 bg-white shadow-card;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-pine-200 bg-white px-4 py-2.5 text-sm text-pine-950 placeholder:text-pine-400 focus:border-pine-500 focus:outline-none focus:ring-1 focus:ring-pine-500;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-pine-800;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .prose-custom {
+    @apply text-base leading-relaxed text-pine-900;
+  }
+  .prose-custom h2 {
+    @apply mb-3 mt-8 font-serif text-2xl font-bold text-pine-900;
+  }
+  .prose-custom h3 {
+    @apply mb-2 mt-6 font-serif text-xl font-bold text-pine-900;
+  }
+  .prose-custom p {
+    @apply mb-4;
+  }
+  .prose-custom ul,
+  .prose-custom ol {
+    @apply mb-4 ml-5 list-outside space-y-1.5;
+  }
+  .prose-custom ul {
+    @apply list-disc;
+  }
+  .prose-custom ol {
+    @apply list-decimal;
+  }
+  .prose-custom strong {
+    @apply font-semibold text-pine-950;
+  }
+  .prose-custom a {
+    @apply text-pine-700 underline underline-offset-2 hover:text-pine-900;
+  }
+}

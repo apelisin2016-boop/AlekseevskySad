@@ -1,0 +1,146 @@
+// Схема данных питомника «Алексеевский сад».
+//
+// Для локальной разработки используется SQLite, для продакшена — PostgreSQL:
+// поменяйте provider на "postgresql" и задайте DATABASE_URL в .env.
+// Схема намеренно не использует enum и скалярные массивы, чтобы работать
+// одинаково на обеих СУБД (статусы валидируются в src/lib/constants.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Категории хвойных: Ели, Сосны, Можжевельники, Туи, Пихты, Лиственницы
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  description String    @default("")
+  sortOrder   Int       @default(0)
+  products    Product[]
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  nameRu      String
+  nameLat     String           @default("")
+  description String           @default("")
+  careInfo    String           @default("")
+  featured    Boolean          @default(false)
+  published   Boolean          @default(true)
+  categoryId  String
+  category    Category         @relation(fields: [categoryId], references: [id])
+  images      ProductImage[]
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+// Вариант растения: размер/возраст/контейнер, цена и остаток на складе
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label      String // например «60–80 см, C5»
+  sku        String      @unique
+  price      Int // цена в рублях
+  stockQty   Int         @default(0)
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+// Статусы и способы — строковые коды, словари в src/lib/constants.ts:
+// status: new | confirmed | processing | done | cancelled
+// paymentStatus: pending | paid | failed | refunded
+// deliveryMethod: pickup | delivery_city | delivery_region
+// paymentMethod: on_receive | online | whatsapp
+model Order {
+  id             String      @id @default(cuid())
+  number         String      @unique // человекочитаемый номер, напр. AS-2406-0012
+  customerName   String
+  phone          String
+  email          String      @default("")
+  deliveryMethod String
+  address        String      @default("")
+  paymentMethod  String
+  status         String      @default("new")
+  paymentStatus  String      @default("pending")
+  totalAmount    Int // рубли
+  comment        String      @default("")
+  paymentId      String      @default("") // id платежа у провайдера (ЮKassa и т.п.)
+  items          OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String          @id @default(cuid())
+  orderId          String
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productVariantId String?
+  productVariant   ProductVariant? @relation(fields: [productVariantId], references: [id], onDelete: SetNull)
+  // снимок на момент заказа — товар могут удалить/переименовать
+  productName      String
+  variantLabel     String
+  qty              Int
+  priceAtOrder     Int // рубли
+
+  @@index([orderId])
+}
+
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  name         String @default("")
+  role         String @default("admin")
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  cover       String    @default("")
+  excerpt     String    @default("")
+  body        String // markdown
+  draft       Boolean   @default(true)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Заявка / обратный звонок
+// source: form | whatsapp | callback; status: new | in_progress | done
+model Lead {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  message   String   @default("")
+  source    String   @default("form")
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+
+  @@index([status])
+}
