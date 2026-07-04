@@ -29,8 +29,8 @@ prisma/dev.db
 prisma/dev.db-journal
 
 # uploads (user content, not in git)
-/public/uploads/*
-!/public/uploads/.gitkeep
+/uploads/*
+!/uploads/.gitkeep
 
 # typescript
 *.tsbuildinfo
