@@ -5,7 +5,9 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { CartProvider } from "@/components/cart/CartContext";
+import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
+import { LocalBusinessJsonLd } from "@/components/seo/LocalBusinessJsonLd";
 import "./globals.css";
 
 const heading = Playfair_Display({
@@ -28,6 +30,13 @@ export const metadata: Metadata = {
   },
   description: site.description,
   manifest: "/manifest.json",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "ru_RU",
@@ -55,8 +64,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppFloat />
+          <InstallBanner />
         </CartProvider>
         <PwaRegister />
+        <LocalBusinessJsonLd />
       </body>
     </html>
   );
