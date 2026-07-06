@@ -12,6 +12,12 @@ import { site, telHref, whatsappHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+const heroBadges = [
+  { icon: "✓", text: "Выращено у нас, не привоз" },
+  { icon: "✦", text: "Редкие и коллекционные сорта" },
+  { icon: "❄", text: "Честно про зимостойкость" },
+];
+
 const advantages = [
   {
     title: "Своё производство",
@@ -56,42 +62,76 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-pine-900 text-cream-50">
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]"
+      <section
+        aria-labelledby="home-hero-title"
+        className="relative isolate flex min-h-[70svh] overflow-hidden bg-pine-900 text-cream-50 md:min-h-[80vh]"
+      >
+        <Image
+          src="/images/hero.jpg"
+          alt="Питомник хвойных растений Алексеевский сад, Череповец"
+          fill
+          priority
+          sizes="100vw"
+          quality={75}
+          className="absolute inset-0 -z-20 object-cover object-center"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/25" />
+        <div
           aria-hidden="true"
-        >
-          <defs>
-            <pattern id="pines" width="70" height="80" patternUnits="userSpaceOnUse">
-              <path d="M35 12 L22 42 h9 l-12 26 h32 l-12-26 h9 Z" fill="currentColor" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#pines)" />
-        </svg>
-        <div className="container-page relative py-16 sm:py-24">
-          <p className="animate-fade-up text-sm font-semibold uppercase tracking-[0.2em] text-gold-300">
-            Семейный питомник · {site.city}
-          </p>
-          <h1 className="mt-4 max-w-3xl animate-fade-up font-serif text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ animationDelay: "80ms" }}>
-            Хвойные растения, выращенные для северного сада
-          </h1>
-          <p className="mt-5 max-w-2xl animate-fade-up text-lg leading-relaxed text-cream-200/90" style={{ animationDelay: "160ms" }}>
-            Ели, сосны, можжевельники, туи, пихты и лиственницы из питомника
-            «Алексеевский сад». Зимостойкие сорта, закрытая корневая система,
-            доставка по Череповцу и Вологодской области.
-          </p>
-          <div className="mt-8 flex animate-fade-up flex-col gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
-            <Link href="/catalog" className="btn-gold px-7 py-3.5 text-base">
-              Смотреть каталог
-            </Link>
-            <a
-              href={whatsappHref("Здравствуйте! Хочу подобрать растения для участка.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn border border-cream-100/30 px-7 py-3.5 text-base text-cream-50 hover:bg-cream-50/10"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/40 to-black/10"
+        />
+
+        <div className="container-page flex w-full items-end pb-14 pt-28 sm:pb-16 md:items-center md:py-24">
+          <div className="mx-auto max-w-2xl text-center md:mx-0 md:text-left">
+            <p className="animate-fade-up text-sm font-semibold uppercase tracking-[0.2em] text-gold-300">
+              Семейный питомник · {site.city}
+            </p>
+            <h1
+              id="home-hero-title"
+              className="mx-auto mt-4 max-w-[12ch] animate-fade-up font-serif text-4xl font-bold leading-[1.05] tracking-tight sm:max-w-none sm:text-5xl lg:text-6xl md:mx-0"
+              style={{ animationDelay: "80ms" }}
             >
-              Подобрать в WhatsApp
-            </a>
+              Хвойные, выращенные в Вологодской области
+            </h1>
+            <p
+              className="mx-auto mt-5 max-w-xl animate-fade-up text-base leading-7 text-cream-100/90 sm:text-lg md:mx-0"
+              style={{ animationDelay: "160ms" }}
+            >
+              Семейный питомник сортовых елей, пихт и можжевельников — растения
+              районированы к северному климату, консультируем честно
+            </p>
+            <div
+              className="mt-8 flex animate-fade-up flex-col gap-3 sm:w-auto sm:flex-row md:justify-start"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Link href="/catalog" className="btn-gold w-full px-7 py-3.5 text-base sm:w-auto">
+                Смотреть каталог
+              </Link>
+              <a
+                href={whatsappHref("Здравствуйте! Хочу подобрать растения для участка.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn w-full border border-cream-100/60 bg-cream-50/10 px-7 py-3.5 text-base text-cream-50 backdrop-blur-sm hover:bg-cream-50/20 sm:w-auto"
+              >
+                Написать в WhatsApp
+              </a>
+            </div>
+            <ul
+              className="mx-auto mt-6 flex max-w-xl animate-fade-up flex-col items-center gap-2 text-sm text-cream-100/90 sm:flex-row sm:flex-wrap sm:justify-center md:mx-0 md:justify-start"
+              style={{ animationDelay: "320ms" }}
+            >
+              {heroBadges.map((badge) => (
+                <li
+                  key={badge.text}
+                  className="inline-flex items-center gap-2 rounded-full border border-cream-100/20 bg-black/25 px-3 py-2 backdrop-blur-sm"
+                >
+                  <span className="grid h-5 w-5 place-items-center rounded-full bg-cream-50/15 text-xs font-bold">
+                    {badge.icon}
+                  </span>
+                  <span>{badge.text}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
