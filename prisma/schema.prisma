@@ -72,7 +72,7 @@ model ProductVariant {
 // status: new | confirmed | processing | done | cancelled
 // paymentStatus: pending | paid | failed | refunded
 // deliveryMethod: pickup | delivery_city | delivery_region
-// paymentMethod: on_receive | online | whatsapp
+// paymentMethod: on_receive | online | telegram
 model Order {
   id             String      @id @default(cuid())
   number         String      @unique // человекочитаемый номер, напр. AS-2406-0012
@@ -132,7 +132,7 @@ model BlogPost {
 }
 
 // Заявка / обратный звонок
-// source: form | whatsapp | callback; status: new | in_progress | done
+// source: form | telegram | callback; status: new | in_progress | done
 model Lead {
   id        String   @id @default(cuid())
   name      String

@@ -1,7 +1,9 @@
 import { site } from "@/lib/site";
 
 // Schema.org GardenStore (подтип LocalBusiness) — выводится на всех страницах.
-// Координаты и точный адрес уточните под реальное расположение питомника.
+// Точный адрес пока не публикуется (см. TODO в src/lib/site.ts), поэтому в
+// адресе указан только город. Координаты — приблизительный центр Череповца;
+// уточните под реальное расположение питомника, когда адрес будет решён.
 export function LocalBusinessJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -10,21 +12,22 @@ export function LocalBusinessJsonLd() {
     description: site.description,
     url: site.url,
     telephone: site.phone,
+    foundingDate: String(site.foundedYear),
     address: {
       "@type": "PostalAddress",
       addressLocality: site.city,
       addressRegion: site.region,
       addressCountry: "RU",
-      streetAddress: site.address,
     },
     geo: {
       "@type": "GeoCoordinates",
       latitude: 59.1269,
       longitude: 37.9092,
     },
-    openingHours: "Mo-Su 09:00-19:00",
+    openingHours: "Mo-Su 07:00-21:00",
     priceRange: "₽₽",
     image: `${site.url}/icons/icon-512.png`,
+    sameAs: [site.telegramUrl, site.vkUrl],
   };
 
   return (

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/LeadForm";
-import { site, telHref, whatsappHref } from "@/lib/site";
+import { site, telHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Контакты питомника",
-  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, WhatsApp, схема проезда.`,
+  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, Telegram, ВКонтакте.`,
   alternates: { canonical: "/contacts" },
 };
 
@@ -14,13 +14,14 @@ export default function ContactsPage() {
       <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">Контакты</h1>
       <p className="mt-2 max-w-2xl text-pine-700">
         Приезжайте выбирать растения вживую — покажем всё, что растёт в питомнике,
-        и поможем с выбором.
+        и поможем с выбором. Самовывоз — точный адрес и время уточним по телефону
+        или в Telegram.
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <div className="space-y-5">
           <div className="card p-6">
-            <h2 className="font-serif text-xl font-bold text-pine-900">Как нас найти</h2>
+            <h2 className="font-serif text-xl font-bold text-pine-900">Как с нами связаться</h2>
             <ul className="mt-4 space-y-3 text-pine-800">
               <li className="flex items-start gap-3">
                 <span className="mt-0.5 text-pine-500" aria-hidden="true">
@@ -47,22 +48,36 @@ export default function ContactsPage() {
                   </svg>
                 </span>
                 <a href={telHref()} className="font-semibold hover:underline">{site.phone}</a>
+                <span className="text-xs text-pine-500">(тот же номер в Telegram)</span>
               </li>
             </ul>
+            <p className="mt-4 text-sm text-pine-600">
+              Быстрее всего ответим в Telegram. Также можно оформить заказ прямо
+              на сайте через корзину или написать в сообщения ВКонтакте.
+            </p>
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <a href={telHref()} className="btn-primary flex-1">Позвонить</a>
               <a
-                href={whatsappHref("Здравствуйте! Пишу со страницы контактов сайта.")}
+                href={site.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-whatsapp flex-1"
+                className="btn-telegram flex-1"
               >
-                WhatsApp
+                Telegram
+              </a>
+              <a
+                href={site.vkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-vk flex-1"
+              >
+                Написать в ВК
               </a>
             </div>
           </div>
 
-          {/* Карта: замените src на iframe Яндекс.Карт с точкой питомника */}
+          {/* Карта: замените src на iframe Яндекс.Карт с точкой питомника,
+              когда будет решено, публиковать ли точный адрес (см. TODO в src/lib/site.ts) */}
           <div className="card overflow-hidden">
             <div className="flex aspect-[16/9] items-center justify-center bg-pine-50 text-center text-sm text-pine-500">
               <div className="px-6">

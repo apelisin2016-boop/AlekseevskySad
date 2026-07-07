@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { DELIVERY_METHODS, type DeliveryMethod, type PaymentMethod } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
-import { site, whatsappHref } from "@/lib/site";
+import { site, telegramHref } from "@/lib/site";
 
 export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   const { items, ready, totalAmount, clear } = useCart();
@@ -36,8 +36,8 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         }]
       : []),
     {
-      value: "whatsapp",
-      label: "Согласовать в WhatsApp",
+      value: "telegram",
+      label: "Согласовать в Telegram",
       hint: "Отправим состав заказа в чат, менеджер всё подтвердит",
     },
   ];
@@ -67,12 +67,12 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         return;
       }
 
-      if (paymentMethod === "whatsapp") {
+      if (paymentMethod === "telegram") {
         const text =
           `Здравствуйте! Оформил(а) заказ №${data.orderNumber} на сайте:\n` +
           items.map((i) => `• ${i.productName}, ${i.variantLabel} — ${i.qty} шт.`).join("\n") +
           `\nИтого: ${formatPrice(data.totalAmount)}. Меня зовут ${customerName}.`;
-        window.open(whatsappHref(text), "_blank", "noopener");
+        window.open(telegramHref(text), "_blank", "noopener");
       }
 
       clear();

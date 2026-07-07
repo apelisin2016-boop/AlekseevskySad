@@ -6,6 +6,22 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { site, telHref } from "@/lib/site";
 
+function TelegramIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21.5 3.5 2.7 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.9 5.7c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.7l3-14.1c.3-1.2-.4-1.7-1.1-1.9ZM8.6 14.3l-1.9-.6 9.9-6.2c.3-.2.6-.1.4.2L8.9 15c-.1.1-.2.1-.3-.1Zm.5 4.3-.4-3 1.5-1.3 2.4 1.8Z" />
+    </svg>
+  );
+}
+
+function VkIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M13.9 18.2c-6.5 0-10.2-4.4-10.3-11.8h3.3c.1 5.4 2.5 7.7 4.3 8.1V6.4h3.1v4.7c1.8-.2 3.7-2.3 4.4-4.7h3.1c-.5 3-2.7 5.1-4.3 6 1.6.7 4.1 2.5 5 5.8h-3.4c-.7-2.3-2.5-4-4.8-4.3v4.3h-.4Z" />
+    </svg>
+  );
+}
+
 const nav = [
   { href: "/catalog", label: "Каталог" },
   { href: "/blog", label: "Блог" },
@@ -68,6 +84,24 @@ export function Header() {
           >
             {site.phone}
           </a>
+          <a
+            href={site.telegramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Telegram"
+            className="hidden rounded-xl p-2 text-pine-700 transition-colors hover:bg-pine-50 hover:text-[#229ED9] sm:block"
+          >
+            <TelegramIcon />
+          </a>
+          <a
+            href={site.vkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ВКонтакте"
+            className="hidden rounded-xl p-2 text-pine-700 transition-colors hover:bg-pine-50 hover:text-[#0077FF] sm:block"
+          >
+            <VkIcon />
+          </a>
           <Link
             href="/cart"
             className="relative rounded-xl p-2.5 text-pine-800 transition-colors hover:bg-pine-50"
@@ -113,6 +147,24 @@ export function Header() {
             <a href={telHref()} className="rounded-lg px-3 py-2.5 text-base font-semibold text-pine-900">
               {site.phone}
             </a>
+            <div className="flex items-center gap-2 px-3 pt-1">
+              <a
+                href={site.telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-pine-800 hover:bg-pine-50"
+              >
+                <TelegramIcon /> Telegram
+              </a>
+              <a
+                href={site.vkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-pine-800 hover:bg-pine-50"
+              >
+                <VkIcon /> ВКонтакте
+              </a>
+            </div>
           </div>
         </nav>
       )}

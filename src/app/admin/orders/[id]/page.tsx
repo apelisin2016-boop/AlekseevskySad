@@ -93,14 +93,6 @@ export default async function AdminOrderPage({
           </dl>
           <div className="mt-4 flex gap-2">
             <a href={`tel:${phoneDigits}`} className="btn-primary flex-1 py-2.5 text-sm">Позвонить</a>
-            <a
-              href={`https://wa.me/${phoneDigits.replace("+", "")}?text=${encodeURIComponent(`Здравствуйте, ${order.customerName}! Это питомник «Алексеевский сад», по вашему заказу ${order.number}.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-whatsapp flex-1 py-2.5 text-sm"
-            >
-              WhatsApp
-            </a>
           </div>
         </section>
 

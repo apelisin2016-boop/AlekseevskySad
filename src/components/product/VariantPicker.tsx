@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { formatPrice, plural } from "@/lib/format";
-import { whatsappHref } from "@/lib/site";
+import { telegramHref } from "@/lib/site";
 
 type Variant = {
   id: string;
@@ -46,7 +46,7 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
     setTimeout(() => setAdded(false), 2000);
   }
 
-  const waText = selected
+  const tgText = selected
     ? `Здравствуйте! Хочу заказать: ${productName}, ${selected.label} — ${formatPrice(selected.price)}. ${productUrl}`
     : `Здравствуйте! Интересует ${productName}. ${productUrl}`;
 
@@ -79,7 +79,7 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
                     <span className="block text-sm font-semibold text-pine-900">{v.label}</span>
                     <span className={`block text-xs ${out ? "text-bark-500" : "text-pine-600"}`}>
                       {out
-                        ? "нет в наличии — уточните по WhatsApp"
+                        ? "нет в наличии — уточните в Telegram"
                         : `в наличии: ${v.stockQty} ${plural(v.stockQty, "шт", "шт", "шт")}.`}
                     </span>
                   </span>
@@ -101,15 +101,15 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
           {added ? "Добавлено ✓" : selected && selected.stockQty <= 0 ? "Нет в наличии" : "В корзину"}
         </button>
         <a
-          href={whatsappHref(waText)}
+          href={telegramHref(tgText)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-whatsapp flex-1"
+          className="btn-telegram flex-1"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Z" />
+            <path d="M21.5 3.5 2.7 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.9 5.7c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.7l3-14.1c.3-1.2-.4-1.7-1.1-1.9ZM8.6 14.3l-1.9-.6 9.9-6.2c.3-.2.6-.1.4.2L8.9 15c-.1.1-.2.1-.3-.1Zm.5 4.3-.4-3 1.5-1.3 2.4 1.8Z" />
           </svg>
-          Заказать в WhatsApp
+          Спросить в Telegram
         </a>
       </div>
 

@@ -11,7 +11,7 @@ export const checkoutSchema = z.object({
   email: z.string().trim().email("Некорректный e-mail").max(200).or(z.literal("")),
   deliveryMethod: z.enum(["pickup", "delivery_city", "delivery_region"]),
   address: z.string().trim().max(500),
-  paymentMethod: z.enum(["on_receive", "online", "whatsapp"]),
+  paymentMethod: z.enum(["on_receive", "online", "telegram"]),
   comment: z.string().trim().max(2000),
   items: z
     .array(
@@ -28,6 +28,6 @@ export const leadSchema = z.object({
   name: z.string().trim().min(2, "Укажите имя").max(120),
   phone: phoneSchema,
   message: z.string().trim().max(2000).optional().default(""),
-  source: z.enum(["form", "callback", "whatsapp"]).optional().default("form"),
+  source: z.enum(["form", "callback", "telegram"]).optional().default("form"),
 });
 export type LeadInput = z.infer<typeof leadSchema>;

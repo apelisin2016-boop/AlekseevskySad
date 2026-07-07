@@ -8,14 +8,17 @@ import {
   getPublishedPosts,
 } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
-import { site, telHref, whatsappHref } from "@/lib/site";
+import { site, telHref, telegramHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 const heroBadges = [
+  { icon: "🌲", text: `Семейный питомник с ${site.foundedYear} года` },
   { icon: "✓", text: "Выращено у нас, не привоз" },
   { icon: "✦", text: "Редкие и коллекционные сорта" },
   { icon: "❄", text: "Честно про зимостойкость" },
+  // Рейтинг Авито: 5,0 из 65 отзывов
+  { icon: "★", text: "5,0 — рейтинг на Авито (65 отзывов)" },
 ];
 
 const advantages = [
@@ -97,8 +100,9 @@ export default async function HomePage() {
               className="mx-auto mt-5 max-w-xl animate-fade-up text-base leading-7 text-cream-100/90 sm:text-lg md:mx-0"
               style={{ animationDelay: "160ms" }}
             >
-              Семейный питомник сортовых елей, пихт и можжевельников — растения
-              районированы к северному климату, консультируем честно
+              Почти 20 лет выращиваем хвойные в Вологодской области — сортовые
+              ели, пихты и можжевельники районированы к северному климату,
+              консультируем честно
             </p>
             <div
               className="mt-8 flex animate-fade-up flex-col gap-3 sm:w-auto sm:flex-row md:justify-start"
@@ -108,12 +112,12 @@ export default async function HomePage() {
                 Смотреть каталог
               </Link>
               <a
-                href={whatsappHref("Здравствуйте! Хочу подобрать растения для участка.")}
+                href={telegramHref("Здравствуйте! Хочу подобрать растения для участка.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn w-full border border-cream-100/60 bg-cream-50/10 px-7 py-3.5 text-base text-cream-50 backdrop-blur-sm hover:bg-cream-50/20 sm:w-auto"
               >
-                Написать в WhatsApp
+                Написать в Telegram
               </a>
             </div>
             <ul
@@ -297,12 +301,12 @@ export default async function HomePage() {
           <div className="flex flex-col justify-center gap-3">
             <a href={telHref()} className="btn-primary py-3.5 text-base">Позвонить</a>
             <a
-              href={whatsappHref("Здравствуйте! Хочу приехать в питомник, подскажите, как проехать?")}
+              href={telegramHref("Здравствуйте! Хочу приехать в питомник, подскажите, как проехать?")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-whatsapp py-3.5 text-base"
+              className="btn-telegram py-3.5 text-base"
             >
-              Написать в WhatsApp
+              Написать в Telegram
             </a>
             <Link href="/contacts" className="btn-secondary py-3.5 text-base">
               Контакты и схема проезда
