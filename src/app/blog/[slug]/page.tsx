@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { markdownToHtml } from "@/lib/markdown";
-import { site, whatsappHref } from "@/lib/site";
+import { site, telegramHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -94,12 +94,12 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
           </div>
           <a
-            href={whatsappHref(`Здравствуйте! Прочитал(а) статью «${post.title}», есть вопрос.`)}
+            href={telegramHref()}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-whatsapp shrink-0"
+            className="btn-telegram shrink-0"
           >
-            Спросить в WhatsApp
+            Спросить в Telegram
           </a>
         </div>
       </div>

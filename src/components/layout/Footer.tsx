@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { site, telHref, whatsappHref } from "@/lib/site";
+import { TelegramIcon, VkIcon } from "@/components/layout/SocialIcons";
+import { site, telHref, telegramHref, vkHref } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -30,14 +31,29 @@ export function Footer() {
                 {site.phone}
               </a>
             </li>
-            <li>
-              <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="hover:text-gold-300">
-                Написать в WhatsApp
-              </a>
-            </li>
             <li className="text-cream-200/80">{site.address}</li>
             <li className="text-cream-200/80">{site.workHours}</li>
           </ul>
+          <div className="mt-4 flex gap-3">
+            <a
+              href={telegramHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-cream-100/10 text-cream-50 transition-colors hover:bg-cream-100/20"
+            >
+              <TelegramIcon size={20} />
+            </a>
+            <a
+              href={vkHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="ВКонтакте"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-cream-100/10 text-cream-50 transition-colors hover:bg-cream-100/20"
+            >
+              <VkIcon size={20} />
+            </a>
+          </div>
         </div>
         <div>
           <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-gold-300">Покупателям</p>

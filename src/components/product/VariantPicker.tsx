@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { formatPrice, plural } from "@/lib/format";
-import { whatsappHref } from "@/lib/site";
+import { telegramHref } from "@/lib/site";
 
 type Variant = {
   id: string;
@@ -46,10 +46,6 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
     setTimeout(() => setAdded(false), 2000);
   }
 
-  const waText = selected
-    ? `Здравствуйте! Хочу заказать: ${productName}, ${selected.label} — ${formatPrice(selected.price)}. ${productUrl}`
-    : `Здравствуйте! Интересует ${productName}. ${productUrl}`;
-
   return (
     <div>
       <fieldset>
@@ -79,7 +75,7 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
                     <span className="block text-sm font-semibold text-pine-900">{v.label}</span>
                     <span className={`block text-xs ${out ? "text-bark-500" : "text-pine-600"}`}>
                       {out
-                        ? "нет в наличии — уточните по WhatsApp"
+                        ? "нет в наличии — уточните в Telegram"
                         : `в наличии: ${v.stockQty} ${plural(v.stockQty, "шт", "шт", "шт")}.`}
                     </span>
                   </span>
@@ -101,15 +97,15 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
           {added ? "Добавлено ✓" : selected && selected.stockQty <= 0 ? "Нет в наличии" : "В корзину"}
         </button>
         <a
-          href={whatsappHref(waText)}
+          href={telegramHref()}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-whatsapp flex-1"
+          className="btn-telegram flex-1"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Z" />
+            <path d="M21.94 4.6 18.9 19c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.94.46l.33-4.78L18.4 5.9c.38-.34-.08-.53-.6-.19L6.98 12.9l-4.64-1.45c-1-.32-1.02-1 .21-1.48l18.14-6.99c.84-.31 1.57.2 1.25 1.62Z" />
           </svg>
-          Заказать в WhatsApp
+          Спросить в Telegram
         </a>
       </div>
 

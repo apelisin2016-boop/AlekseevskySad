@@ -94,12 +94,12 @@ export default async function AdminOrderPage({
           <div className="mt-4 flex gap-2">
             <a href={`tel:${phoneDigits}`} className="btn-primary flex-1 py-2.5 text-sm">Позвонить</a>
             <a
-              href={`https://wa.me/${phoneDigits.replace("+", "")}?text=${encodeURIComponent(`Здравствуйте, ${order.customerName}! Это питомник «Алексеевский сад», по вашему заказу ${order.number}.`)}`}
+              href={`https://t.me/${phoneDigits.startsWith("+") ? phoneDigits : `+${phoneDigits}`}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-whatsapp flex-1 py-2.5 text-sm"
+              className="btn-telegram flex-1 py-2.5 text-sm"
             >
-              WhatsApp
+              Telegram
             </a>
           </div>
         </section>

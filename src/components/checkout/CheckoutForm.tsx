@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { DELIVERY_METHODS, type DeliveryMethod, type PaymentMethod } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
-import { site, whatsappHref } from "@/lib/site";
+import { site, telegramHref } from "@/lib/site";
 
 export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   const { items, ready, totalAmount, clear } = useCart();
@@ -36,9 +36,9 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         }]
       : []),
     {
-      value: "whatsapp",
-      label: "Согласовать в WhatsApp",
-      hint: "Отправим состав заказа в чат, менеджер всё подтвердит",
+      value: "telegram",
+      label: "Согласовать в Telegram",
+      hint: "После оформления откроем чат — подтвердим заказ и оплату",
     },
   ];
 
@@ -67,12 +67,10 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         return;
       }
 
-      if (paymentMethod === "whatsapp") {
-        const text =
-          `Здравствуйте! Оформил(а) заказ №${data.orderNumber} на сайте:\n` +
-          items.map((i) => `• ${i.productName}, ${i.variantLabel} — ${i.qty} шт.`).join("\n") +
-          `\nИтого: ${formatPrice(data.totalAmount)}. Меня зовут ${customerName}.`;
-        window.open(whatsappHref(text), "_blank", "noopener");
+      if (paymentMethod === "telegram") {
+        // Telegram не поддерживает предзаполнение текста в личный чат —
+        // просто открываем чат питомника, заказ уже сохранён на сайте.
+        window.open(telegramHref(), "_blank", "noopener");
       }
 
       clear();

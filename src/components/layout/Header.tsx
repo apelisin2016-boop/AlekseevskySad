@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
-import { site, telHref } from "@/lib/site";
+import { TelegramIcon, VkIcon } from "@/components/layout/SocialIcons";
+import { site, telHref, telegramHref, vkHref } from "@/lib/site";
 
 const nav = [
   { href: "/catalog", label: "Каталог" },
@@ -68,6 +69,24 @@ export function Header() {
           >
             {site.phone}
           </a>
+          <a
+            href={telegramHref()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Telegram"
+            className="hidden rounded-xl p-2.5 text-pine-800 transition-colors hover:bg-pine-50 sm:block"
+          >
+            <TelegramIcon size={20} />
+          </a>
+          <a
+            href={vkHref()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ВКонтакте"
+            className="hidden rounded-xl p-2.5 text-pine-800 transition-colors hover:bg-pine-50 sm:block"
+          >
+            <VkIcon size={20} />
+          </a>
           <Link
             href="/cart"
             className="relative rounded-xl p-2.5 text-pine-800 transition-colors hover:bg-pine-50"
@@ -113,6 +132,24 @@ export function Header() {
             <a href={telHref()} className="rounded-lg px-3 py-2.5 text-base font-semibold text-pine-900">
               {site.phone}
             </a>
+            <div className="flex gap-2 px-3 pt-1">
+              <a
+                href={telegramHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-telegram flex-1 py-2.5 text-sm"
+              >
+                <TelegramIcon size={18} /> Telegram
+              </a>
+              <a
+                href={vkHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn flex-1 bg-[#0077ff] py-2.5 text-sm text-white hover:bg-[#0065d8]"
+              >
+                <VkIcon size={18} /> ВКонтакте
+              </a>
+            </div>
           </div>
         </nav>
       )}

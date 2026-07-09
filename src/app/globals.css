@@ -46,8 +46,8 @@
     @apply btn bg-gold-500 text-pine-950 hover:bg-gold-400;
   }
 
-  .btn-whatsapp {
-    @apply btn bg-[#25d366] text-white hover:bg-[#1fb958];
+  .btn-telegram {
+    @apply btn bg-[#29a9eb] text-white hover:bg-[#1e95d4];
   }
 
   .card {

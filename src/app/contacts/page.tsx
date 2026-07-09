@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/LeadForm";
-import { site, telHref, whatsappHref } from "@/lib/site";
+import { TelegramIcon, VkIcon } from "@/components/layout/SocialIcons";
+import { site, telHref, telegramHref, vkHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Контакты питомника",
-  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, WhatsApp, схема проезда.`,
+  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, Telegram, ВКонтакте, схема проезда.`,
   alternates: { canonical: "/contacts" },
 };
 
@@ -49,17 +50,28 @@ export default function ContactsPage() {
                 <a href={telHref()} className="font-semibold hover:underline">{site.phone}</a>
               </li>
             </ul>
-            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-              <a href={telHref()} className="btn-primary flex-1">Позвонить</a>
+            <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
+              <a href={telHref()} className="btn-primary">Позвонить</a>
               <a
-                href={whatsappHref("Здравствуйте! Пишу со страницы контактов сайта.")}
+                href={telegramHref()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-whatsapp flex-1"
+                className="btn-telegram"
               >
-                WhatsApp
+                <TelegramIcon size={18} /> Telegram
+              </a>
+              <a
+                href={vkHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn bg-[#0077ff] text-white hover:bg-[#0065d8]"
+              >
+                <VkIcon size={18} /> ВКонтакте
               </a>
             </div>
+            <p className="mt-3 text-xs text-pine-500">
+              Telegram — самый быстрый способ связаться. Отвечаем ежедневно.
+            </p>
           </div>
 
           {/* Карта: замените src на iframe Яндекс.Карт с точкой питомника */}

@@ -8,14 +8,14 @@ import {
   getPublishedPosts,
 } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
-import { site, telHref, whatsappHref } from "@/lib/site";
+import { site, telHref, telegramHref } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 const advantages = [
   {
-    title: "Своё производство",
-    text: "Выращиваем сами в Череповце — растения с рождения привыкли к климату Вологодской области.",
+    title: "Своё производство с 2006 года",
+    text: "Выращиваем сами под Череповцом — растения с рождения привыкли к климату Вологодской области.",
     icon: (
       <path d="M12 22V8M12 8C12 4 9 2 5 2c0 4 3 6 7 6Zm0 4c0-4 3-6 7-6 0 4-3 6-7 6Z" strokeLinecap="round" strokeLinejoin="round" />
     ),
@@ -70,29 +70,45 @@ export default async function HomePage() {
         </svg>
         <div className="container-page relative py-16 sm:py-24">
           <p className="animate-fade-up text-sm font-semibold uppercase tracking-[0.2em] text-gold-300">
-            Семейный питомник · {site.city}
+            Семейный питомник с {site.foundedYear} · {site.city}
           </p>
           <h1 className="mt-4 max-w-3xl animate-fade-up font-serif text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl" style={{ animationDelay: "80ms" }}>
             Хвойные растения, выращенные для северного сада
           </h1>
           <p className="mt-5 max-w-2xl animate-fade-up text-lg leading-relaxed text-cream-200/90" style={{ animationDelay: "160ms" }}>
             Ели, сосны, можжевельники, туи, пихты и лиственницы из питомника
-            «Алексеевский сад». Зимостойкие сорта, закрытая корневая система,
-            доставка по Череповцу и Вологодской области.
+            «Алексеевский сад». Почти 20 лет выращиваем зимостойкие сорта в
+            Вологодской области — закрытая корневая система, доставка по Череповцу
+            и области.
           </p>
           <div className="mt-8 flex animate-fade-up flex-col gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
             <Link href="/catalog" className="btn-gold px-7 py-3.5 text-base">
               Смотреть каталог
             </Link>
             <a
-              href={whatsappHref("Здравствуйте! Хочу подобрать растения для участка.")}
+              href={telegramHref()}
               target="_blank"
               rel="noopener noreferrer"
               className="btn border border-cream-100/30 px-7 py-3.5 text-base text-cream-50 hover:bg-cream-50/10"
             >
-              Подобрать в WhatsApp
+              Подобрать в Telegram
             </a>
           </div>
+          {/* Бейджи доверия */}
+          <ul className="mt-8 flex animate-fade-up flex-wrap gap-x-6 gap-y-2 text-sm text-cream-200/80" style={{ animationDelay: "320ms" }}>
+            <li className="flex items-center gap-1.5">
+              <span className="text-gold-300" aria-hidden="true">★</span>
+              5,0 на Авито — 65 отзывов
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="text-gold-300" aria-hidden="true">✓</span>
+              Своё производство с {site.foundedYear} года
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="text-gold-300" aria-hidden="true">✓</span>
+              Зимостойкие сорта для Севера
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -257,12 +273,12 @@ export default async function HomePage() {
           <div className="flex flex-col justify-center gap-3">
             <a href={telHref()} className="btn-primary py-3.5 text-base">Позвонить</a>
             <a
-              href={whatsappHref("Здравствуйте! Хочу приехать в питомник, подскажите, как проехать?")}
+              href={telegramHref()}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-whatsapp py-3.5 text-base"
+              className="btn-telegram py-3.5 text-base"
             >
-              Написать в WhatsApp
+              Написать в Telegram
             </a>
             <Link href="/contacts" className="btn-secondary py-3.5 text-base">
               Контакты и схема проезда

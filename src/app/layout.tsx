@@ -3,7 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
+import { TelegramFloat } from "@/components/layout/TelegramFloat";
 import { CartProvider } from "@/components/cart/CartContext";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
-          <WhatsAppFloat />
+          <TelegramFloat />
           <InstallBanner />
         </CartProvider>
         <PwaRegister />
