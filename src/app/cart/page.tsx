@@ -4,15 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/cart/CartContext";
 import { formatPrice, plural } from "@/lib/format";
-import { telegramHref } from "@/lib/site";
+import { SITE_CONFIG, telHref } from "@/lib/site";
 
 export default function CartPage() {
   const { items, ready, totalCount, totalAmount, setQty, removeItem } = useCart();
-
-  const tgText =
-    "Здравствуйте! Хочу заказать:\n" +
-    items.map((i) => `• ${i.productName}, ${i.variantLabel} — ${i.qty} шт. × ${formatPrice(i.price)}`).join("\n") +
-    `\nИтого: ${formatPrice(totalAmount)}`;
 
   return (
     <div className="container-page py-8 sm:py-12">
@@ -90,7 +85,10 @@ export default function CartPage() {
                   </div>
                   {item.qty >= item.maxQty && (
                     <p className="mt-1.5 text-xs text-bark-500">
-                      Больше нет в наличии — о крупной партии спросите в Telegram
+                      Наличие большего количества уточняйте по телефону:{" "}
+                      <a href={telHref()} className="font-semibold underline">
+                        позвонить
+                      </a>
                     </p>
                   )}
                 </div>
@@ -111,12 +109,12 @@ export default function CartPage() {
             <div className="mt-5 flex flex-col gap-2.5">
               <Link href="/checkout" className="btn-primary py-3.5">Оформить заказ</Link>
               <a
-                href={telegramHref(tgText)}
+                href={SITE_CONFIG.contacts.vkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-telegram py-3.5"
+                className="btn-vk py-3.5"
               >
-                Заказать через Telegram
+                Заказать через ВК
               </a>
             </div>
           </aside>

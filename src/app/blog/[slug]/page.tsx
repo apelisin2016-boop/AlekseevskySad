@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { markdownToHtml } from "@/lib/markdown";
-import { site, telegramHref } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -94,12 +94,12 @@ export default async function BlogPostPage({ params }: Props) {
             </p>
           </div>
           <a
-            href={telegramHref(`Здравствуйте! Прочитал(а) статью «${post.title}», есть вопрос.`)}
+            href={site.vkUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-telegram shrink-0"
+            className="btn-vk shrink-0"
           >
-            Спросить в Telegram
+            Написать в ВК
           </a>
         </div>
       </div>

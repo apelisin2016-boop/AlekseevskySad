@@ -27,7 +27,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover"
+          className="object-contain"
         />
       </div>
       {images.length > 1 && (
@@ -43,7 +43,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
                 i === active ? "border-pine-600" : "border-transparent hover:border-pine-300"
               }`}
             >
-              <Image src={img.url} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={img.url} alt="" fill sizes="80px" className="object-contain" />
             </button>
           ))}
         </div>

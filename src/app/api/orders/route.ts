@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     }
     console.error("Order creation failed:", e);
     return NextResponse.json(
-      { error: "Не удалось оформить заказ. Позвоните нам или напишите в Telegram." },
+      { error: "Не удалось оформить заказ. Позвоните нам или напишите в ВК." },
       { status: 500 }
     );
   }

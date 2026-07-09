@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProductBySlug(slug);
   if (!product) return {};
   const title = product.nameRu;
-  const description = `${product.nameRu}${product.nameLat ? ` (${product.nameLat})` : ""} — от ${formatPrice(product.priceFrom)} в питомнике «Алексеевский сад», Череповец. ${product.inStock ? "В наличии." : "Уточните наличие."}`;
+  const description = `${product.nameRu}${product.nameLat ? ` (${product.nameLat})` : ""} — от ${formatPrice(product.priceFrom)} в питомнике «Алексеевский сад», Череповец. Наличие уточняйте по телефону.`;
   return {
     title,
     description,
@@ -92,7 +92,6 @@ export default async function ProductPage({ params }: Props) {
             <VariantPicker
               productSlug={product.slug}
               productName={product.nameRu}
-              productUrl={`${site.url}/product/${product.slug}`}
               image={product.images[0]?.url ?? ""}
               variants={product.variants.map((v) => ({
                 id: v.id,

@@ -1,35 +1,53 @@
-// Общие данные сайта. Контакты берутся из переменных окружения,
-// чтобы их можно было менять без правки кода.
+// Единый источник правды по бизнес-данным и контактам питомника.
+// Ничего из этого не хардкодится в компонентах — только импорт отсюда.
+// Значения, которые имеет смысл менять в проде без пересборки (телефон,
+// ВКонтакте, адрес, часы работы, домен), читаются из переменных окружения
+// с безопасными фолбэками на реальные данные.
+//
+// Каналов связи два: телефон (звонок) и ВКонтакте (сообщения). Telegram не
+// используется — владелец им не пользуется, поддержку убрали полностью.
+
+export const SITE_CONFIG = {
+  name: "Алексеевский сад",
+  descriptor: "Семейный питомник декоративных растений",
+  foundedYear: 2006,
+  region: "Вологодская область",
+  city: "Череповец",
+  // TODO: [УТОЧНЯЕТСЯ] точный формат публикации адреса (д. Борисово или закрытый формат)
+  addressDisplay:
+    process.env.NEXT_PUBLIC_ADDRESS ?? "Череповец, самовывоз — адрес уточняется по телефону",
+  workingHours: process.env.NEXT_PUBLIC_WORK_HOURS ?? "Ежедневно 08:00–20:00",
+  workingHoursSchema: "Mo-Su 08:00-20:00",
+  // TODO: [УТОЧНЯЕТСЯ] подпись владельца — «Алексей» или «Алексей Петрович»
+  ownerName: "Алексей",
+  avitoRating: "5,0",
+  avitoReviewsCount: 65,
+  contacts: {
+    phoneDisplay: process.env.NEXT_PUBLIC_PHONE ?? "+7 963 731-40-91",
+    phoneRaw: "+79637314091",
+    vkUrl: process.env.NEXT_PUBLIC_VK_URL ?? "https://vk.com/club98146806",
+  },
+} as const;
+
+// --- Ниже — обратно совместимые алиасы для уже существующих компонентов ---
+// (Header, Footer, VariantPicker, страницы каталога/корзины/контактов,
+// LocalBusinessJsonLd и т.д. импортируют именно их).
+// Новый код используйте через SITE_CONFIG напрямую.
 
 export const site = {
-  name: "Алексеевский сад",
-  shortName: "Алексеевский сад",
-  description:
-    "Семейный питомник декоративных хвойных растений в Череповце: ели, сосны, можжевельники, туи, пихты и лиственницы с доставкой по Вологодской области. С 2006 года.",
+  name: SITE_CONFIG.name,
+  shortName: SITE_CONFIG.name,
+  description: `Семейный питомник декоративных растений в ${SITE_CONFIG.city}: ели, пихты, сосны, лиственницы, туи и клёны с доставкой по ${SITE_CONFIG.region}. С ${SITE_CONFIG.foundedYear} года.`,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001",
-  // Единственный номер для звонков и Telegram.
-  phone: process.env.NEXT_PUBLIC_PHONE ?? "+7 963 731-40-91",
-  // Основной канал быстрой связи — Telegram (тот же номер).
-  telegramUrl: process.env.NEXT_PUBLIC_TELEGRAM_URL ?? "https://t.me/+79637314091",
-  vkUrl: process.env.NEXT_PUBLIC_VK_URL ?? "https://vk.com/club98146806",
-  // TODO [УТОЧНЯЕТСЯ]: публиковать ли точный адрес (Череповецкий р-н, д. Борисово)
-  // или оставить только «по телефону». Пока — второй вариант.
-  address: process.env.NEXT_PUBLIC_ADDRESS ?? "Череповец, самовывоз — адрес уточняется по телефону",
-  workHours: process.env.NEXT_PUBLIC_WORK_HOURS ?? "Ежедневно 07:00–21:00",
-  city: "Череповец",
-  region: "Вологодская область",
-  // Год основания питомника — используется в текстах доверия («с 2006 года»).
-  foundedYear: 2006,
+  phone: SITE_CONFIG.contacts.phoneDisplay,
+  vkUrl: SITE_CONFIG.contacts.vkUrl,
+  address: SITE_CONFIG.addressDisplay,
+  workHours: SITE_CONFIG.workingHours,
+  city: SITE_CONFIG.city,
+  region: SITE_CONFIG.region,
+  foundedYear: SITE_CONFIG.foundedYear,
 };
 
 export function telHref(): string {
-  return `tel:${site.phone.replace(/[^\d+]/g, "")}`;
-}
-
-// Ссылка на чат с питомником в Telegram. Обратите внимание: ссылки вида
-// t.me/+<телефон> НЕ поддерживают предзаполненный текст (?text=) — Telegram
-// даёт такую возможность только для ссылок вида t.me/<username>.
-// Параметр оставлен для единообразия вызовов и на случай перехода на @username.
-export function telegramHref(_prefillText?: string): string {
-  return site.telegramUrl;
+  return `tel:${SITE_CONFIG.contacts.phoneRaw}`;
 }

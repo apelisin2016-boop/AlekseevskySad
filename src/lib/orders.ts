@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { SITE_CONFIG } from "@/lib/site";
 import type { CheckoutInput } from "@/lib/validation";
 
 export class OrderError extends Error {}
@@ -42,7 +43,7 @@ export async function createOrder(input: CheckoutInput) {
       }
       if (variant.stockQty < item.qty) {
         throw new OrderError(
-          `«${variant.product.nameRu}, ${variant.label}» — в наличии только ${variant.stockQty} шт.`
+          `«${variant.product.nameRu}, ${variant.label}» — уточните наличие такого количества по телефону ${SITE_CONFIG.contacts.phoneDisplay} перед оформлением.`
         );
       }
       total += variant.price * item.qty;

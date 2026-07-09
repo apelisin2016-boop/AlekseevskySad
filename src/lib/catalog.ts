@@ -97,10 +97,13 @@ export async function getCatalogProducts(filter: CatalogFilter) {
 }
 
 export async function getCategories() {
-  return prisma.category.findMany({
+  // Скрываем категории без опубликованных товаров (например, оставшиеся от
+  // тестового набора при первой сборке) — чтобы на витрине не было пустых плиток.
+  const categories = await prisma.category.findMany({
     orderBy: { sortOrder: "asc" },
     include: { _count: { select: { products: { where: { published: true } } } } },
   });
+  return categories.filter((c) => c._count.products > 0);
 }
 
 export async function getProductBySlug(slug: string) {

@@ -1,4 +1,4 @@
-import { site } from "@/lib/site";
+import { SITE_CONFIG, site } from "@/lib/site";
 
 // Schema.org GardenStore (подтип LocalBusiness) — выводится на всех страницах.
 // Точный адрес пока не публикуется (см. TODO в src/lib/site.ts), поэтому в
@@ -24,10 +24,16 @@ export function LocalBusinessJsonLd() {
       latitude: 59.1269,
       longitude: 37.9092,
     },
-    openingHours: "Mo-Su 07:00-21:00",
+    openingHours: SITE_CONFIG.workingHoursSchema,
     priceRange: "₽₽",
     image: `${site.url}/icons/icon-512.png`,
-    sameAs: [site.telegramUrl, site.vkUrl],
+    sameAs: [site.vkUrl],
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: SITE_CONFIG.avitoRating.replace(",", "."),
+      reviewCount: SITE_CONFIG.avitoReviewsCount,
+      bestRating: "5",
+    },
   };
 
   return (

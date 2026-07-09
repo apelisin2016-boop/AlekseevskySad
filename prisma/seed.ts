@@ -1,205 +1,78 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { plantsCatalog } from "./data/plants";
 
 const prisma = new PrismaClient();
 
-const categories = [
-  { slug: "eli", name: "Ели", sortOrder: 1, description: "Классика северного сада: от карликовых форм до величественных голубых елей." },
-  { slug: "sosny", name: "Сосны", sortOrder: 2, description: "Неприхотливые и светолюбивые — горные, кедровые и обыкновенные сосны." },
-  { slug: "mozhzhevelniki", name: "Можжевельники", sortOrder: 3, description: "Стелющиеся, шаровидные и колонновидные формы для любой композиции." },
-  { slug: "tui", name: "Туи", sortOrder: 4, description: "Живые изгороди и солитеры: западные туи проверенных сортов." },
-  { slug: "pihty", name: "Пихты", sortOrder: 5, description: "Мягкая хвоя и стройная крона — пихты корейские и одноцветные." },
-  { slug: "listvennitsy", name: "Лиственницы", sortOrder: 6, description: "Хвойные, которые меняют наряд: нежная весенняя зелень и золотая осень." },
+// Реальные категории каталога (data-driven seeding — см. prisma/data/plants.ts)
+const categoriesList = [
+  { slug: "pihty", name: "Пихты", sortOrder: 1 },
+  { slug: "eli-obyknovennye", name: "Ели обыкновенные", sortOrder: 2 },
+  { slug: "eli-kolyuchie", name: "Ели колючие", sortOrder: 3 },
+  { slug: "eli-serbskie", name: "Ели сербские", sortOrder: 4 },
+  { slug: "eli-chernye", name: "Ели чёрные", sortOrder: 5 },
+  { slug: "sosny", name: "Сосны", sortOrder: 6 },
+  { slug: "listvennicy", name: "Лиственницы", sortOrder: 7 },
+  { slug: "tui", name: "Туи", sortOrder: 8 },
+  { slug: "kleny", name: "Клёны", sortOrder: 9 },
 ];
 
-type SeedProduct = {
-  slug: string;
-  nameRu: string;
-  nameLat: string;
-  category: string;
-  featured?: boolean;
-  description: string;
-  careInfo: string;
-  variants: { label: string; sku: string; price: number; stockQty: number }[];
-};
+// Тестовые товары из первоначальной сборки — больше не пересеиваются,
+// а помечаются черновиками (published: false), чтобы не путать с реальным
+// каталогом, но не терять историю на случай, если на них уже есть заказы.
+const LEGACY_TEST_PRODUCT_SLUGS = [
+  "el-koljuchaja-glauca-globosa",
+  "el-obyknovennaja-nidiformis",
+  "sosna-gornaja-mops",
+  "sosna-kedrovaja-sibirskaja",
+  "mozhzhevelnik-kazackij-tamariscifolia",
+  "mozhzhevelnik-skalnyj-blue-arrow",
+  "tuja-zapadnaja-smaragd",
+  "tuja-zapadnaja-danica",
+  "pihta-korejskaja",
+  "pihta-odnocvetnaja",
+  "listvennitsa-evropejskaja-pendula",
+  "listvennitsa-sibirskaja",
+];
 
-const products: SeedProduct[] = [
-  {
-    slug: "el-koljuchaja-glauca-globosa",
-    nameRu: "Ель колючая «Глаука Глобоза»",
-    nameLat: "Picea pungens 'Glauca Globosa'",
-    category: "eli",
-    featured: true,
-    description:
-      "Карликовая голубая ель с плотной шаровидной кроной. Серебристо-голубая хвоя сохраняет цвет круглый год. Идеальна для парадных мест, альпинариев и небольших участков. Растёт медленно — 5–8 см в год, к 10 годам достигает около метра.",
-    careInfo:
-      "Место: солнце или лёгкая полутень. Почва: дренированная, слабокислая. Полив: умеренный, в жару — дождевание кроны вечером. Зимостойкость: до −40 °C, укрытие не требуется. Весной притеняйте от активного солнца в первые 2 года.",
-    variants: [
-      { label: "30–40 см, C5", sku: "EL-GG-3040", price: 3200, stockQty: 8 },
-      { label: "40–60 см, C10", sku: "EL-GG-4060", price: 5900, stockQty: 4 },
-      { label: "60–80 см, ком", sku: "EL-GG-6080", price: 11500, stockQty: 2 },
-    ],
-  },
-  {
-    slug: "el-obyknovennaja-nidiformis",
-    nameRu: "Ель обыкновенная «Нидиформис»",
-    nameLat: "Picea abies 'Nidiformis'",
-    category: "eli",
-    description:
-      "«Гнездовидная» карликовая ель с подушковидной кроной и характерным углублением в центре. Свежая светло-зелёная хвоя весной. Отличный выбор для рокариев, бордюров и контейнеров.",
-    careInfo:
-      "Место: полутень, переносит солнце. Почва: любая садовая, без застоя воды. Полив: регулярный в первый год. Зимостойкость высокая, укрытие не нужно. Стрижка не требуется.",
-    variants: [
-      { label: "25–30 см, C3", sku: "EL-NID-2530", price: 1800, stockQty: 15 },
-      { label: "30–40 см, C7.5", sku: "EL-NID-3040", price: 3400, stockQty: 6 },
-    ],
-  },
-  {
-    slug: "sosna-gornaja-mops",
-    nameRu: "Сосна горная «Мопс»",
-    nameLat: "Pinus mugo 'Mops'",
-    category: "sosny",
-    featured: true,
-    description:
-      "Плотный тёмно-зелёный шар без всякой стрижки. Одна из самых надёжных карликовых сосен для Северо-Запада: не горит весной, не разваливается под снегом. Прирост 2–4 см в год.",
-    careInfo:
-      "Место: только солнце. Почва: любая, включая бедную песчаную. Полив: засухоустойчива после укоренения. Зимостойкость: абсолютная для Вологодской области. Уход минимальный.",
-    variants: [
-      { label: "20–25 см, C3", sku: "SO-MOPS-2025", price: 2200, stockQty: 12 },
-      { label: "30–40 см, C10", sku: "SO-MOPS-3040", price: 4800, stockQty: 5 },
-    ],
-  },
-  {
-    slug: "sosna-kedrovaja-sibirskaja",
-    nameRu: "Кедр сибирский (сосна кедровая)",
-    nameLat: "Pinus sibirica",
-    category: "sosny",
-    description:
-      "Легендарное дерево-долгожитель с мягкой длинной хвоей и съедобными орехами (плодоношение с 18–25 лет). Мощное, величественное — дерево для поколений. Саженцы с закрытой корневой системой приживаются легко.",
-    careInfo:
-      "Место: солнце, простор — взрослое дерево до 20 м. Почва: суглинок, влагоёмкая. Полив: обильный в первые 3 года. Зимостойкость: до −50 °C. Не сажайте вплотную к дому и коммуникациям.",
-    variants: [
-      { label: "40–60 см, C5", sku: "SO-KEDR-4060", price: 2900, stockQty: 20 },
-      { label: "80–100 см, C15", sku: "SO-KEDR-80100", price: 7500, stockQty: 7 },
-      { label: "120–140 см, ком", sku: "SO-KEDR-120140", price: 16800, stockQty: 3 },
-    ],
-  },
-  {
-    slug: "mozhzhevelnik-kazackij-tamariscifolia",
-    nameRu: "Можжевельник казацкий «Тамарисцифолия»",
-    nameLat: "Juniperus sabina 'Tamariscifolia'",
-    category: "mozhzhevelniki",
-    description:
-      "Стелющийся можжевельник с изящными распростёртыми ветвями и голубовато-зелёной хвоей. Быстро закрывает склоны и подпорные стенки плотным ковром. Ширина взрослого растения до 2 м при высоте 30–50 см.",
-    careInfo:
-      "Место: солнце. Почва: любая дренированная, выносит известковые. Полив: практически не требуется после укоренения. Зимостойкость высокая. Осторожно: растение ядовито, сажайте вне доступа детей.",
-    variants: [
-      { label: "25–30 см, C3", sku: "MO-TAM-2530", price: 1500, stockQty: 18 },
-      { label: "40–50 см, C7.5", sku: "MO-TAM-4050", price: 3100, stockQty: 9 },
-    ],
-  },
-  {
-    slug: "mozhzhevelnik-skalnyj-blue-arrow",
-    nameRu: "Можжевельник скальный «Блю Эрроу»",
-    nameLat: "Juniperus scopulorum 'Blue Arrow'",
-    category: "mozhzhevelniki",
-    featured: true,
-    description:
-      "«Голубая стрела» — узкая колонна ярко-голубой хвои шириной всего 50–70 см. Вертикальный акцент, который заменяет кипарис в северном климате. Прирост 15–20 см в год.",
-    careInfo:
-      "Место: солнце. Почва: дренированная, без застоя воды. Полив: умеренный. На зиму крону стоит связать шпагатом, чтобы снег не разломил колонну. Весной возможны ожоги — притеняйте в феврале–марте.",
-    variants: [
-      { label: "60–80 см, C5", sku: "MO-BA-6080", price: 3600, stockQty: 10 },
-      { label: "100–120 см, C12", sku: "MO-BA-100120", price: 7200, stockQty: 4 },
-    ],
-  },
-  {
-    slug: "tuja-zapadnaja-smaragd",
-    nameRu: "Туя западная «Смарагд»",
-    nameLat: "Thuja occidentalis 'Smaragd'",
-    category: "tui",
-    featured: true,
-    description:
-      "Эталон вечнозелёной живой изгороди: плотная изумрудная колонна, не буреющая зимой. Растёт 20–30 см в год, взрослая высота 4–5 м. Прекрасно стрижётся, но красива и без стрижки.",
-    careInfo:
-      "Место: солнце или полутень. Почва: плодородная, влагоёмкая. Полив: регулярный, туя не любит пересыхания. Для изгороди сажайте через 60–80 см. Молодые растения на зиму связывайте.",
-    variants: [
-      { label: "60–80 см, C5", sku: "TU-SMA-6080", price: 1900, stockQty: 30 },
-      { label: "100–120 см, C12", sku: "TU-SMA-100120", price: 4200, stockQty: 14 },
-      { label: "140–160 см, ком", sku: "TU-SMA-140160", price: 8900, stockQty: 6 },
-    ],
-  },
-  {
-    slug: "tuja-zapadnaja-danica",
-    nameRu: "Туя западная «Даника»",
-    nameLat: "Thuja occidentalis 'Danica'",
-    category: "tui",
-    description:
-      "Аккуратный вечнозелёный шарик диаметром до 60–80 см. Мягкая вертикально расположенная хвоя. Любимый сорт для бордюров, контейнеров у входа и маленьких композиций.",
-    careInfo:
-      "Место: солнце, полутень. Почва: садовая, влажная. Полив: регулярный, мульчируйте приствольный круг. Зимостойкость хорошая, в первую зиму укройте лапником от разламывания снегом.",
-    variants: [
-      { label: "20–25 см, C3", sku: "TU-DAN-2025", price: 1400, stockQty: 22 },
-      { label: "30–40 см, C7.5", sku: "TU-DAN-3040", price: 2800, stockQty: 8 },
-    ],
-  },
-  {
-    slug: "pihta-korejskaja",
-    nameRu: "Пихта корейская",
-    nameLat: "Abies koreana",
-    category: "pihty",
-    featured: true,
-    description:
-      "Самая декоративная из пихт: короткая мягкая хвоя с серебристой изнанкой и знаменитые сине-фиолетовые шишки, которые появляются уже у молодых растений. Медленный рост, стройная коническая крона.",
-    careInfo:
-      "Место: полутень, защита от ветра. Почва: плодородная, слабокислая, влажная. Полив: регулярный, не переносит засуху. Зимостойкость: до −29 °C, в суровые зимы желательно мульчирование. Не переносит городской загазованности — идеальна для загородного сада.",
-    variants: [
-      { label: "30–40 см, C5", sku: "PI-KOR-3040", price: 3900, stockQty: 6 },
-      { label: "60–80 см, C12", sku: "PI-KOR-6080", price: 8600, stockQty: 3 },
-    ],
-  },
-  {
-    slug: "pihta-odnocvetnaja",
-    nameRu: "Пихта одноцветная",
-    nameLat: "Abies concolor",
-    category: "pihty",
-    description:
-      "Крупная пихта с длинной серо-голубой хвоей, мягкой и ароматной. Более засухоустойчива и дымоустойчива, чем другие пихты. Отличная альтернатива голубой ели — пушистее и мягче.",
-    careInfo:
-      "Место: солнце. Почва: дренированный суглинок. Полив: умеренный, взрослое дерево засухоустойчиво. Зимостойкость: до −35 °C. Первые 2–3 зимы молодые растения укрывайте от мороза и весеннего солнца.",
-    variants: [
-      { label: "40–60 см, C7.5", sku: "PI-ODN-4060", price: 4500, stockQty: 5 },
-      { label: "80–100 см, C15", sku: "PI-ODN-80100", price: 9800, stockQty: 2 },
-    ],
-  },
-  {
-    slug: "listvennitsa-evropejskaja-pendula",
-    nameRu: "Лиственница европейская «Пендула»",
-    nameLat: "Larix decidua 'Pendula'",
-    category: "listvennitsy",
-    description:
-      "Плакучая форма на штамбе: каскад мягких ветвей, весной — нежно-зелёных, осенью — золотых. Высота определяется прививкой, крона «стекает» до земли. Эффектный солитер у входа или водоёма.",
-    careInfo:
-      "Место: солнце. Почва: любая садовая, кроме заболоченной. Полив: в засуху. Зимостойкость: абсолютная. Формирующая обрезка — по желанию, весной до распускания хвои. Зимой сбрасывает хвою — это норма.",
-    variants: [
-      { label: "штамб 120 см, C10", sku: "LI-PEN-120", price: 7900, stockQty: 4 },
-      { label: "штамб 160 см, C15", sku: "LI-PEN-160", price: 12400, stockQty: 2 },
-    ],
-  },
-  {
-    slug: "listvennitsa-sibirskaja",
-    nameRu: "Лиственница сибирская",
-    nameLat: "Larix sibirica",
-    category: "listvennitsy",
-    description:
-      "Быстрорастущее, невероятно выносливое дерево для аллей и больших участков. Ажурная крона даёт лёгкую тень, под ней хорошо растут другие растения. Осенью — чистое золото.",
-    careInfo:
-      "Место: только солнце. Почва: любая. Полив: молодые растения — в засуху. Зимостойкость: до −60 °C, самое надёжное крупное хвойное для области. Прирост до 50 см в год.",
-    variants: [
-      { label: "100–140 см, C7.5", sku: "LI-SIB-100140", price: 2600, stockQty: 16 },
-      { label: "180–220 см, ком", sku: "LI-SIB-180220", price: 6900, stockQty: 5 },
-    ],
-  },
+// Позиции старого каталога (48 сортов), которых нет в актуальном списке
+// питомника на 46 позиций — не пересеиваются, снимаются с публикации по
+// той же схеме, что и LEGACY_TEST_PRODUCT_SLUGS (история заказов не теряется).
+const REMOVED_CATALOG_V2_SLUGS = [
+  "abies-koreana-silberlocke",
+  "abies-balsamea-nana",
+  "picea-abies-nidiformis",
+  "picea-abies-little-gem",
+  "picea-abies-acrocona",
+  "picea-abies-wills-zwerg",
+  "picea-pungens-glauca-globosa",
+  "picea-pungens-hoopsii",
+  "picea-omorika-nana",
+  "picea-omorika-pendula",
+  "pinus-mugo-mughus",
+  "pinus-mugo-pumilio",
+  "pinus-mugo-gnom",
+  "pinus-mugo-ophir",
+  "pinus-mugo-carstenz-wintergold",
+  "pinus-mugo-varella",
+  "pinus-mugo-mops",
+  "pinus-mugo-mini-mops",
+  "pinus-mugo-benjamin",
+  "pinus-mugo-humpa",
+  "pinus-sylvestris-watereri",
+  "pinus-nigra-nana",
+  "picea-abies-karel",
+  "picea-pungens-lucky-strike",
+  "picea-pungens-blue-diamond",
+  "pinus-mugo-golden-glow",
+  "pinus-mugo-lemon-drop",
+  "pinus-sylvestris-fastigiata",
+  "pinus-cembra-glauca",
+  "larix-kaempferi-blue-dwarf",
+  "larix-decidua-puli",
+  // старый slug пихты корейской «Айс Брейкер» — заменён на
+  // abies-koreana-kohouts-icebreaker (то же растение, полное имя сорта)
+  "abies-koreana-ice-breaker",
 ];
 
 const blogPosts = [
@@ -294,42 +167,87 @@ const blogPosts = [
 ];
 
 async function main() {
-  console.log("Заполняю базу данных...");
+  console.log("🌱 Начинаем загрузку каталога «Алексеевский сад»...");
 
-  // Категории
-  const catBySlug = new Map<string, string>();
-  for (const c of categories) {
-    const cat = await prisma.category.upsert({
-      where: { slug: c.slug },
-      update: { name: c.name, description: c.description, sortOrder: c.sortOrder },
-      create: c,
+  // Реальные категории
+  const categoriesMap: Record<string, string> = {};
+  for (const cat of categoriesList) {
+    const created = await prisma.category.upsert({
+      where: { slug: cat.slug },
+      update: { name: cat.name, sortOrder: cat.sortOrder },
+      create: cat,
     });
-    catBySlug.set(c.slug, cat.id);
+    categoriesMap[cat.slug] = created.id;
   }
 
-  // Товары с вариантами и картинками
-  for (const p of products) {
-    const { variants, category, ...data } = p;
+  // Реальные товары и варианты (prisma/data/plants.ts)
+  for (const item of plantsCatalog) {
+    const categoryId = categoriesMap[item.categorySlug];
     const product = await prisma.product.upsert({
-      where: { slug: p.slug },
-      update: {},
+      where: { slug: item.slug },
+      update: {
+        nameRu: item.nameRu,
+        nameLat: item.nameLat,
+        description: item.description,
+        careInfo: item.careInfo,
+        categoryId,
+        published: true,
+      },
       create: {
-        ...data,
-        categoryId: catBySlug.get(category)!,
-        images: {
-          create: [
-            { url: `/images/plants/${category}.svg`, alt: p.nameRu, sortOrder: 0 },
-          ],
-        },
+        slug: item.slug,
+        nameRu: item.nameRu,
+        nameLat: item.nameLat,
+        description: item.description,
+        careInfo: item.careInfo,
+        categoryId,
+        published: true,
       },
     });
-    for (const v of variants) {
+    for (const variant of item.variants) {
+      // Схема хранит название варианта в поле `label` (не `variantName`)
       await prisma.productVariant.upsert({
-        where: { sku: v.sku },
-        update: { price: v.price, stockQty: v.stockQty, label: v.label },
-        create: { ...v, productId: product.id },
+        where: { sku: variant.sku },
+        update: {
+          label: variant.variantName,
+          price: variant.price,
+          stockQty: variant.stockQty,
+          productId: product.id,
+        },
+        create: {
+          sku: variant.sku,
+          label: variant.variantName,
+          price: variant.price,
+          stockQty: variant.stockQty,
+          productId: product.id,
+        },
       });
     }
+    // Удаляем варианты, которых больше нет в каталоге (например, старые C-5).
+    const keepSkus = item.variants.map((v) => v.sku);
+    await prisma.productVariant.deleteMany({
+      where: { productId: product.id, sku: { notIn: keepSkus } },
+    });
+    console.log(`✅ Добавлено: ${item.nameRu}`);
+  }
+
+  // Тестовые растения из первоначальной сборки — снимаем с публикации,
+  // не удаляя (на случай, если на них уже оформлены тестовые заказы).
+  const legacy = await prisma.product.updateMany({
+    where: { slug: { in: LEGACY_TEST_PRODUCT_SLUGS } },
+    data: { published: false, featured: false },
+  });
+  if (legacy.count > 0) {
+    console.log(`📦 Тестовые товары из первой сборки помечены черновиками: ${legacy.count}`);
+  }
+
+  // Старые позиции каталога (48 сортов), исключённые из актуального списка
+  // на 46 позиций, — снимаем с публикации, не удаляя.
+  const removedV2 = await prisma.product.updateMany({
+    where: { slug: { in: REMOVED_CATALOG_V2_SLUGS } },
+    data: { published: false, featured: false },
+  });
+  if (removedV2.count > 0) {
+    console.log(`📦 Позиции старого каталога (не вошли в новый список) помечены черновиками: ${removedV2.count}`);
   }
 
   // Блог
@@ -361,11 +279,12 @@ async function main() {
 
   const counts = {
     категории: await prisma.category.count(),
-    товары: await prisma.product.count(),
+    товары_всего: await prisma.product.count(),
+    товары_опубликованы: await prisma.product.count({ where: { published: true } }),
     варианты: await prisma.productVariant.count(),
     статьи: await prisma.blogPost.count(),
   };
-  console.log("Готово:", counts);
+  console.log("🌲 Каталог успешно обновлён:", counts);
   console.log(`Админ: ${email} / пароль из ADMIN_PASSWORD`);
 }
 

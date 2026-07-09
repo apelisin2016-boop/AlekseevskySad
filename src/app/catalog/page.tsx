@@ -67,7 +67,7 @@ export default async function CatalogPage({
   }
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className="container-page py-8 pb-40 sm:py-12 sm:pb-16">
       <nav aria-label="Хлебные крошки" className="mb-4 text-sm text-pine-500">
         <Link href="/" className="hover:text-pine-800">Главная</Link>
         <span aria-hidden="true"> / </span>

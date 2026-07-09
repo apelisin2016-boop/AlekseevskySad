@@ -3,7 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { TelegramFloat } from "@/components/layout/TelegramFloat";
+import { FloatingContact } from "@/components/layout/FloatingContact";
 import { CartProvider } from "@/components/cart/CartContext";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
@@ -25,7 +25,7 @@ const body = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — питомник декоративных хвойных в Череповце`,
+    default: `${site.name} — семейный питомник декоративных растений в Череповце`,
     template: `%s — ${site.name}`,
   },
   description: site.description,
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
-          <TelegramFloat />
+          <FloatingContact />
           <InstallBanner />
         </CartProvider>
         <PwaRegister />

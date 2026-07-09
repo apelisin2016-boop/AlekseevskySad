@@ -46,10 +46,6 @@
     @apply btn bg-gold-500 text-pine-950 hover:bg-gold-400;
   }
 
-  .btn-telegram {
-    @apply btn bg-[#229ED9] text-white hover:bg-[#1b87b9];
-  }
-
   .btn-vk {
     @apply btn bg-[#0077FF] text-white hover:bg-[#0062d1];
   }

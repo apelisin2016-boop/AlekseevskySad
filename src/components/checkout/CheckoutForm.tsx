@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
 import { DELIVERY_METHODS, type DeliveryMethod, type PaymentMethod } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
-import { site, telegramHref } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   const { items, ready, totalAmount, clear } = useCart();
@@ -36,9 +36,9 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         }]
       : []),
     {
-      value: "telegram",
-      label: "Согласовать в Telegram",
-      hint: "Отправим состав заказа в чат, менеджер всё подтвердит",
+      value: "vk",
+      label: "Согласовать в ВК",
+      hint: "Напишем вам в сообщения ВКонтакте и всё подтвердим",
     },
   ];
 
@@ -67,12 +67,8 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
         return;
       }
 
-      if (paymentMethod === "telegram") {
-        const text =
-          `Здравствуйте! Оформил(а) заказ №${data.orderNumber} на сайте:\n` +
-          items.map((i) => `• ${i.productName}, ${i.variantLabel} — ${i.qty} шт.`).join("\n") +
-          `\nИтого: ${formatPrice(data.totalAmount)}. Меня зовут ${customerName}.`;
-        window.open(telegramHref(text), "_blank", "noopener");
+      if (paymentMethod === "vk") {
+        window.open(site.vkUrl, "_blank", "noopener");
       }
 
       clear();

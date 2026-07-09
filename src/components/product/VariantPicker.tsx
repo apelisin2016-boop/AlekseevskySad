@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
-import { formatPrice, plural } from "@/lib/format";
-import { telegramHref } from "@/lib/site";
+import { formatPrice } from "@/lib/format";
+import { SITE_CONFIG, telHref } from "@/lib/site";
 
 type Variant = {
   id: string;
@@ -16,12 +16,11 @@ type Variant = {
 type Props = {
   productSlug: string;
   productName: string;
-  productUrl: string;
   image: string;
   variants: Variant[];
 };
 
-export function VariantPicker({ productSlug, productName, productUrl, image, variants }: Props) {
+export function VariantPicker({ productSlug, productName, image, variants }: Props) {
   const { addItem, items } = useCart();
   const firstAvailable = variants.find((v) => v.stockQty > 0) ?? variants[0];
   const [selectedId, setSelectedId] = useState<string | undefined>(firstAvailable?.id);
@@ -45,10 +44,6 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   }
-
-  const tgText = selected
-    ? `Здравствуйте! Хочу заказать: ${productName}, ${selected.label} — ${formatPrice(selected.price)}. ${productUrl}`
-    : `Здравствуйте! Интересует ${productName}. ${productUrl}`;
 
   return (
     <div>
@@ -78,9 +73,10 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
                   <span>
                     <span className="block text-sm font-semibold text-pine-900">{v.label}</span>
                     <span className={`block text-xs ${out ? "text-bark-500" : "text-pine-600"}`}>
-                      {out
-                        ? "нет в наличии — уточните в Telegram"
-                        : `в наличии: ${v.stockQty} ${plural(v.stockQty, "шт", "шт", "шт")}.`}
+                      {out ? "временно недоступно — " : "наличие уточняйте "}
+                      <a href={telHref()} className="font-semibold underline underline-offset-2">
+                        по телефону
+                      </a>
                     </span>
                   </span>
                 </span>
@@ -98,18 +94,18 @@ export function VariantPicker({ productSlug, productName, productUrl, image, var
           disabled={!canAdd}
           className="btn-primary flex-1"
         >
-          {added ? "Добавлено ✓" : selected && selected.stockQty <= 0 ? "Нет в наличии" : "В корзину"}
+          {added ? "Добавлено ✓" : selected && selected.stockQty <= 0 ? "Временно недоступно" : "В корзину"}
         </button>
         <a
-          href={telegramHref(tgText)}
+          href={SITE_CONFIG.contacts.vkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-telegram flex-1"
+          className="btn-vk flex-1"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M21.5 3.5 2.7 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.9 5.7c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.7l3-14.1c.3-1.2-.4-1.7-1.1-1.9ZM8.6 14.3l-1.9-.6 9.9-6.2c.3-.2.6-.1.4.2L8.9 15c-.1.1-.2.1-.3-.1Zm.5 4.3-.4-3 1.5-1.3 2.4 1.8Z" />
+            <path d="M13.9 18.2c-6.5 0-10.2-4.4-10.3-11.8h3.3c.1 5.4 2.5 7.7 4.3 8.1V6.4h3.1v4.7c1.8-.2 3.7-2.3 4.4-4.7h3.1c-.5 3-2.7 5.1-4.3 6 1.6.7 4.1 2.5 5 5.8h-3.4c-.7-2.3-2.5-4-4.8-4.3v4.3h-.4Z" />
           </svg>
-          Спросить в Telegram
+          Написать в ВК
         </a>
       </div>
 

@@ -28,7 +28,7 @@ export type DeliveryMethod = keyof typeof DELIVERY_METHODS;
 export const PAYMENT_METHODS = {
   on_receive: "Оплата при получении",
   online: "Онлайн-оплата",
-  telegram: "Согласовать в Telegram",
+  vk: "Согласовать в ВК",
 } as const;
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 
@@ -42,6 +42,5 @@ export type LeadStatus = keyof typeof LEAD_STATUSES;
 export const LEAD_SOURCES = {
   form: "Форма на сайте",
   callback: "Обратный звонок",
-  telegram: "Telegram",
 } as const;
 export type LeadSource = keyof typeof LEAD_SOURCES;

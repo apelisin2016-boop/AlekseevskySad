@@ -35,3 +35,18 @@ prisma/dev.db-journal
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scratch: command output logs (regenerable, not committed)
+/tsc-output.txt
+/tsc-final.txt
+/build-output.txt
+/prisma-generate.txt
+/db-push-output.txt
+/seed-output.txt
+
+# local working notes and generated reports (kept on disk, not committed)
+/catalog.md
+/catalog-audit.md
+/catalog-check.md
+/latin-check.md
+/plant-photos-report.md

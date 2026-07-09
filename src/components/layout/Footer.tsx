@@ -1,14 +1,6 @@
 import Link from "next/link";
 import { site, telHref } from "@/lib/site";
 
-function TelegramIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M21.5 3.5 2.7 10.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.9 5.7c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.7l3-14.1c.3-1.2-.4-1.7-1.1-1.9ZM8.6 14.3l-1.9-.6 9.9-6.2c.3-.2.6-.1.4.2L8.9 15c-.1.1-.2.1-.3-.1Zm.5 4.3-.4-3 1.5-1.3 2.4 1.8Z" />
-    </svg>
-  );
-}
-
 function VkIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -24,20 +16,11 @@ export function Footer() {
         <div>
           <p className="font-serif text-xl font-bold text-cream-50">Алексеевский сад</p>
           <p className="mt-3 text-sm leading-relaxed text-cream-200/80">
-            Семейный питомник декоративных хвойных растений с {site.foundedYear} года.
-            Выращиваем ели, сосны, можжевельники, туи, пихты и лиственницы,
+            Семейный питомник декоративных растений с {site.foundedYear} года.
+            Выращиваем ели, пихты, сосны, лиственницы, туи и клёны,
             адаптированные к климату Вологодской области.
           </p>
           <div className="mt-4 flex items-center gap-2">
-            <a
-              href={site.telegramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Telegram"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-50/10 text-cream-100 transition-colors hover:bg-cream-50/20 hover:text-[#5fc4f3]"
-            >
-              <TelegramIcon />
-            </a>
             <a
               href={site.vkUrl}
               target="_blank"
@@ -53,6 +36,9 @@ export function Footer() {
           <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-gold-300">Разделы</p>
           <ul className="space-y-2 text-sm">
             <li><Link href="/catalog" className="hover:text-gold-300">Каталог растений</Link></li>
+            <li><Link href="/catalog?size=xl" className="hover:text-gold-300">Крупномеры и штамбы</Link></li>
+            <li><Link href="/#reviews" className="hover:text-gold-300">Отзывы покупателей</Link></li>
+            <li><Link href="/#mixborders" className="hover:text-gold-300">Миксбордеры (консультация)</Link></li>
             <li><Link href="/blog" className="hover:text-gold-300">Блог о хвойных</Link></li>
             <li><Link href="/contacts" className="hover:text-gold-300">Контакты и проезд</Link></li>
             <li><Link href="/cart" className="hover:text-gold-300">Корзина</Link></li>
@@ -62,13 +48,8 @@ export function Footer() {
           <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-gold-300">Контакты</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <a href={telHref()} className="font-semibold text-cream-50 hover:text-gold-300">
+              <a href={telHref()} className="whitespace-nowrap font-semibold text-cream-50 hover:text-gold-300">
                 {site.phone}
-              </a>
-            </li>
-            <li>
-              <a href={site.telegramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold-300">
-                Написать в Telegram
               </a>
             </li>
             <li>

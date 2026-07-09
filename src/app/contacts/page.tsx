@@ -4,7 +4,7 @@ import { site, telHref } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Контакты питомника",
-  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, Telegram, ВКонтакте.`,
+  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, ВКонтакте.`,
   alternates: { canonical: "/contacts" },
 };
 
@@ -15,7 +15,7 @@ export default function ContactsPage() {
       <p className="mt-2 max-w-2xl text-pine-700">
         Приезжайте выбирать растения вживую — покажем всё, что растёт в питомнике,
         и поможем с выбором. Самовывоз — точный адрес и время уточним по телефону
-        или в Telegram.
+        или в сообщениях ВКонтакте.
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -48,23 +48,14 @@ export default function ContactsPage() {
                   </svg>
                 </span>
                 <a href={telHref()} className="font-semibold hover:underline">{site.phone}</a>
-                <span className="text-xs text-pine-500">(тот же номер в Telegram)</span>
               </li>
             </ul>
             <p className="mt-4 text-sm text-pine-600">
-              Быстрее всего ответим в Telegram. Также можно оформить заказ прямо
-              на сайте через корзину или написать в сообщения ВКонтакте.
+              Напишите в ВК или позвоните — отвечаем быстро. Также можно
+              оформить заказ прямо на сайте через корзину.
             </p>
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <a href={telHref()} className="btn-primary flex-1">Позвонить</a>
-              <a
-                href={site.telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-telegram flex-1"
-              >
-                Telegram
-              </a>
               <a
                 href={site.vkUrl}
                 target="_blank"

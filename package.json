@@ -2,7 +2,7 @@
   "name": "alekseevsky-sad",
   "version": "0.1.0",
   "private": true,
-  "description": "PWA питомника декоративных хвойных «Алексеевский сад» — витрина, заказы, учёт склада",
+  "description": "PWA семейного питомника декоративных растений «Алексеевский сад» — витрина, заказы, учёт склада",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
@@ -12,7 +12,9 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "catalog:check": "node scripts/catalog-check.mjs",
+    "photos:attach": "node scripts/attach-plant-photos.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -20,6 +22,7 @@
   "dependencies": {
     "@prisma/client": "^6.5.0",
     "bcryptjs": "^2.4.3",
+    "lucide-react": "^1.23.0",
     "next": "^15.3.0",
     "next-auth": "^4.24.11",
     "react": "^19.0.0",

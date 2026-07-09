@@ -100,6 +100,19 @@ export function CatalogFilters({ categories }: { categories: CategoryOption[] })
             <span className="ml-1.5 text-xs opacity-60">{c.count}</span>
           </button>
         ))}
+        {/* Быстрый переход к премиум-эшелону (было пунктом в шапке — перенесено
+            сюда как настоящий фильтр по высоте, см. фикс-ТЗ по шапке). */}
+        <button
+          type="button"
+          onClick={() => apply({ size: activeSize === "xl" ? null : "xl" })}
+          className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            activeSize === "xl"
+              ? "border-gold-500 bg-gold-500 text-pine-950"
+              : "border-gold-400/60 bg-white text-bark-600 hover:border-gold-500"
+          }`}
+        >
+          👑 Крупномеры и штамбы
+        </button>
       </div>
 
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
