@@ -37,6 +37,7 @@ prisma/dev.db-journal
 next-env.d.ts
 
 # local scratch: command output logs (regenerable, not committed)
+/.codex-next-dev.log
 /tsc-output.txt
 /tsc-final.txt
 /build-output.txt

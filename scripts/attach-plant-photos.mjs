@@ -10,6 +10,10 @@ const REPORT_PATH = path.join(PROJECT_ROOT, "plant-photos-report.md");
 const IMPORT_PREFIX = "catalog-";
 const ALLOWED_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const DRY_RUN = process.argv.includes("--dry-run");
+const SLUG_ALIASES = new Map([
+  ["abies-cephalonica-mayers-dwarf", "abies-cephalonica-meyers-dwarf"],
+  ["picea-pungens-iseli-fastigiata", "picea-pungens-iseli-fastigiate"],
+]);
 
 const EXPECTED_SLUGS = new Set(
   `abies-koreana-brillant abies-koreana-kohouts-icebreaker abies-koreana-silver-show abies-koreana-tundra abies-alba-pyramidalis abies-lasiocarpa-compacta abies-concolor-compacta abies-balsamea-piccolo abies-koreana-luminetta abies-veitchii-pendula abies-koreana-starkers-dwarf abies-koreana-blue-magic abies-alba-mlada-boleslav abies-cephalonica-meyers-dwarf abies-alba picea-abies-formanek picea-abies-procumbens picea-abies-frohburg picea-abies-goblin picea-abies-inversa picea-abies-pygmaea picea-pungens-iseli-fastigiate picea-pungens-bialobok picea-pungens-erich-frahm picea-pungens-glauca-pendula picea-pungens-la-junta picea-pungens-la-junta-shtamb picea-pungens-walbrun picea-pungens-scottie picea-pungens-nidiformis-kalous picea-omorika-pendula-bruns picea-omorika-peve-tijn picea-mariana-nana pinus-mugo-winter-gold pinus-mugo-wintersonne pinus-mugo-litomysl pinus-strobus-radiata pinus-strobus-pendula larix-decidua-repens larix-decidua-kornik larix-kaempferi-diana larix-kaempferi-stiff-weeper thuja-occidentalis-holmstrup thuja-occidentalis-stolwijk acer-platanoides-purple-globe acer-platanoides-globosum`.split(/\s+/)
@@ -44,9 +48,12 @@ function parsePhotoName(filePath) {
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath, ext);
   const numbered = base.match(/^(.*)-(\d+)$/);
+  const rawSlug = numbered ? numbered[1] : base;
+  const slug = SLUG_ALIASES.get(rawSlug) ?? rawSlug;
   return {
     ext,
-    slug: numbered ? numbered[1] : base,
+    rawSlug,
+    slug,
     order: numbered ? Number(numbered[2]) : 1,
   };
 }
@@ -76,12 +83,16 @@ const productBySlug = new Map(products.map((product) => [product.slug, product])
 const allFiles = (await walkFiles(PHOTO_ROOT)).filter((file) => ALLOWED_EXT.has(path.extname(file).toLowerCase()));
 const filesBySlug = new Map();
 const unmatchedFiles = [];
+const aliasMatches = [];
 
 for (const file of allFiles) {
   const parsed = parsePhotoName(file);
   if (!EXPECTED_SLUGS.has(parsed.slug) || !productBySlug.has(parsed.slug)) {
     unmatchedFiles.push({ file, reason: "нет товара с точным slug" });
     continue;
+  }
+  if (parsed.rawSlug !== parsed.slug) {
+    aliasMatches.push({ file, from: parsed.rawSlug, to: parsed.slug });
   }
   if (!filesBySlug.has(parsed.slug)) filesBySlug.set(parsed.slug, []);
   filesBySlug.get(parsed.slug).push({ ...parsed, file });
@@ -163,6 +174,12 @@ const report = [
   "",
   unmatchedFiles.length
     ? unmatchedFiles.map((item) => `- \`${path.relative(PROJECT_ROOT, item.file)}\` — ${item.reason}`).join("\n")
+    : "Нет.",
+  "",
+  "## Файлы, сопоставленные по алиасу",
+  "",
+  aliasMatches.length
+    ? aliasMatches.map((item) => `- \`${path.relative(PROJECT_ROOT, item.file)}\`: \`${item.from}\` → \`${item.to}\``).join("\n")
     : "Нет.",
   "",
   "## Правила",
