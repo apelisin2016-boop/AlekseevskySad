@@ -34,9 +34,9 @@ export function LeadForm() {
 
   if (state === "done") {
     return (
-      <div className="rounded-2xl bg-pine-50 p-6 text-center" role="status">
-        <p className="font-serif text-xl font-bold text-pine-900">Заявка отправлена!</p>
-        <p className="mt-2 text-sm text-pine-700">
+      <div className="oz-note" style={{ maxWidth: "none", textAlign: "center" }} role="status">
+        <p style={{ fontSize: "18px" }}>Заявка отправлена</p>
+        <p className="oz-note-sign" style={{ marginTop: "8px" }}>
           Перезвоним в рабочее время — обычно в течение часа.
         </p>
       </div>
@@ -44,51 +44,24 @@ export function LeadForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="oz-lead">
       <div>
-        <label htmlFor="lead-name" className="label">Имя *</label>
-        <input
-          id="lead-name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="name"
-          className="input"
-        />
+        <label htmlFor="lead-name" className="o-field-label">Имя</label>
+        <input id="lead-name" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className="o-input" />
       </div>
       <div>
-        <label htmlFor="lead-phone" className="label">Телефон *</label>
-        <input
-          id="lead-phone"
-          required
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="+7 (___) ___-__-__"
-          autoComplete="tel"
-          className="input"
-        />
+        <label htmlFor="lead-phone" className="o-field-label">Телефон</label>
+        <input id="lead-phone" required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+7 (___) ___-__-__" autoComplete="tel" className="o-input" />
       </div>
       <div>
-        <label htmlFor="lead-message" className="label">Вопрос или комментарий</label>
-        <textarea
-          id="lead-message"
-          rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="Например: подберите живую изгородь вдоль забора 20 метров"
-          className="input resize-y"
-        />
+        <label htmlFor="lead-message" className="o-field-label">Вопрос или комментарий</label>
+        <textarea id="lead-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Например: подберите живую изгородь вдоль забора 20 метров" className="o-input" style={{ resize: "vertical" }} />
       </div>
-      {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>
-      )}
-      <button type="submit" disabled={state === "sending"} className="btn-primary w-full py-3">
+      {error && <p role="alert" className="oz-formerr">{error}</p>}
+      <button type="submit" disabled={state === "sending"} className="o-btn o-btn--jade o-btn--wide">
         {state === "sending" ? "Отправляем…" : "Заказать обратный звонок"}
       </button>
-      <p className="text-xs leading-relaxed text-pine-500">
-        Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
-      </p>
+      <p className="oz-note-sign">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
     </form>
   );
 }

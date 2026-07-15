@@ -28,7 +28,7 @@ model Product {
   id          String           @id @default(cuid())
   slug        String           @unique
   nameRu      String
-  nameLat     String           @default("")
+  nameLat     String           @default("") // латынь, рендерится в <LatinName>
   description String           @default("")
   careInfo    String           @default("")
   featured    Boolean          @default(false)
@@ -37,8 +37,24 @@ model Product {
   category    Category         @relation(fields: [categoryId], references: [id])
   images      ProductImage[]
   variants    ProductVariant[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+
+  // Поля дизайн-системы «Оранжерея» (§8). «Вид» для фильтра берётся из Category.
+  crownForm     String @default("") // Шаровидная | Коническая | Колонновидная | Стелющаяся | Плакучая на штамбе | Подушковидная
+  sizeBucket    String @default("") // до 1 м | 1–2 м | выше 2 м — размер через 10 лет
+  growthPerYear String @default("") // «3–5 см»
+  size10y       String @default("") // «70 × 75 см» — главный аргумент
+  heightNow     Int    @default(0)  // см, текущая высота — для GrowthScale
+  height10y     Int    @default(0)  // см, через 10 лет
+  height20y     Int    @default(0)  // см, через 20 лет
+  hardinessZone String @default("3–4")
+  winterTemp    Int? // −31 — «зимовала при …», опционально
+  light         String @default("") // «Солнце, лёгкая полутень»
+  soil          String @default("") // «Дренированная, слабокислая»
+  growerNote    String @default("") // заметка о сорте от лица питомника («мы»)
+  inStock       Int    @default(0)  // штук; 0 → бейдж «под заказ»
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([categoryId])
 }

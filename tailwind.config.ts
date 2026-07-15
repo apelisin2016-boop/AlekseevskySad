@@ -5,6 +5,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // «Оранжерея» — тёмная тема (маппинг на CSS-переменные)
+        night: {
+          950: "var(--night-950)",
+          900: "var(--night-900)",
+          800: "var(--night-800)",
+          700: "var(--night-700)",
+        },
+        jade: {
+          DEFAULT: "var(--jade)",
+          2: "var(--jade-2)",
+          ink: "var(--jade-ink)",
+        },
+        ink: "var(--text)",
+        mut: "var(--mut)",
+        dim: "var(--dim)",
+        hair: "var(--hair)",
+        warn: "var(--warn)",
         // Глубокий хвойный зелёный — основной
         pine: {
           50: "#f2f7f3",
@@ -44,8 +61,12 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-heading)", "Georgia", "serif"],
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
+        // Оранжерея: Inter Tight (интерфейс) + Spectral (латынь)
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+      },
+      maxWidth: {
+        content: "var(--content-max)",
       },
       boxShadow: {
         soft: "0 2px 12px -2px rgb(30 56 40 / 0.08), 0 4px 24px -4px rgb(30 56 40 / 0.06)",

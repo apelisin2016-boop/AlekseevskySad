@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { PlantFrame } from "@/components/art/PlantFrame";
 import { useCart } from "@/components/cart/CartContext";
 import { formatPrice, plural } from "@/lib/format";
 import { telegramHref } from "@/lib/site";
@@ -10,113 +10,81 @@ export default function CartPage() {
   const { items, ready, totalCount, totalAmount, setQty, removeItem } = useCart();
 
   return (
-    <div className="container-page py-8 sm:py-12">
-      <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">Корзина</h1>
-
-      {!ready ? (
-        <p className="mt-8 text-pine-500">Загружаем корзину…</p>
-      ) : items.length === 0 ? (
-        <div className="card mt-8 p-8 text-center sm:p-12">
-          <p className="text-lg text-pine-700">В корзине пока пусто</p>
-          <p className="mt-2 text-sm text-pine-500">
-            Загляните в каталог — сезонные растения быстро разбирают
-          </p>
-          <Link href="/catalog" className="btn-primary mt-6">Перейти в каталог</Link>
+    <>
+      <section className="oz-ph">
+        <div className="o-wrap">
+          <span className="lab">Оформление</span>
+          <h1 className="oz-ph-h1">Корзина</h1>
         </div>
-      ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
-          <ul className="space-y-4">
-            {items.map((item) => (
-              <li key={item.variantId} className="card flex gap-4 p-4">
-                <Link
-                  href={`/product/${item.productSlug}`}
-                  className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-cream-200"
-                >
-                  {item.image && (
-                    <Image src={item.image} alt="" fill sizes="112px" className="object-cover" />
-                  )}
-                </Link>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <Link
-                        href={`/product/${item.productSlug}`}
-                        className="font-serif font-bold leading-snug text-pine-900 hover:text-pine-700"
-                      >
-                        {item.productName}
-                      </Link>
-                      <p className="mt-0.5 text-sm text-pine-600">{item.variantLabel}</p>
+      </section>
+
+      <section className="oz-sec" style={{ borderTop: 0 }}>
+        <div className="o-wrap" style={{ paddingTop: 0 }}>
+          {!ready ? (
+            <p className="oz-ph-p">Загружаем корзину…</p>
+          ) : items.length === 0 ? (
+            <div className="oz-empty">
+              <h3>В корзине пока пусто</h3>
+              <p>Загляните в каталог — сезонные растения быстро разбирают.</p>
+              <Link href="/catalog" className="o-btn o-btn--jade">В каталог</Link>
+            </div>
+          ) : (
+            <div className="oz-cart">
+              <ul className="oz-cart-list">
+                {items.map((item) => (
+                  <li key={item.variantId} className="oz-cart-item">
+                    <Link href={`/product/${item.productSlug}`} className="oz-cart-thumb">
+                      <PlantFrame src={item.image || undefined} alt={item.productName} sizes="96px" />
+                    </Link>
+                    <div style={{ display: "flex", flexDirection: "column" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: "12px" }}>
+                        <div>
+                          <Link href={`/product/${item.productSlug}`} style={{ fontSize: "16px" }}>
+                            {item.productName}
+                          </Link>
+                          <p className="lab" style={{ marginTop: "4px", textTransform: "none", letterSpacing: 0 }}>
+                            {item.variantLabel}
+                          </p>
+                        </div>
+                        <button type="button" className="oz-remove" onClick={() => removeItem(item.variantId)}>
+                          Убрать
+                        </button>
+                      </div>
+                      <div style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "14px" }}>
+                        <div className="oz-qty">
+                          <button type="button" onClick={() => setQty(item.variantId, item.qty - 1)} aria-label="Меньше">−</button>
+                          <span className="num" aria-live="polite">{item.qty}</span>
+                          <button type="button" onClick={() => setQty(item.variantId, item.qty + 1)} disabled={item.qty >= item.maxQty} aria-label="Больше">+</button>
+                        </div>
+                        <span className="num" style={{ fontSize: "16px" }}>{formatPrice(item.price * item.qty)}</span>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.variantId)}
-                      aria-label={`Удалить ${item.productName}`}
-                      className="rounded-lg p-1.5 text-pine-400 hover:bg-pine-50 hover:text-bark-600"
-                    >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0-.7 12a2 2 0 0 1-2 1.9H9.7a2 2 0 0 1-2-1.9L7 7" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex items-center rounded-xl border border-pine-200">
-                      <button
-                        type="button"
-                        onClick={() => setQty(item.variantId, item.qty - 1)}
-                        aria-label="Уменьшить количество"
-                        className="px-3 py-1.5 text-pine-700 hover:bg-pine-50"
-                      >
-                        −
-                      </button>
-                      <span className="min-w-8 text-center text-sm font-semibold" aria-live="polite">
-                        {item.qty}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setQty(item.variantId, item.qty + 1)}
-                        disabled={item.qty >= item.maxQty}
-                        aria-label="Увеличить количество"
-                        className="px-3 py-1.5 text-pine-700 hover:bg-pine-50 disabled:opacity-40"
-                      >
-                        +
-                      </button>
-                    </div>
-                    <p className="font-bold text-pine-900">{formatPrice(item.price * item.qty)}</p>
-                  </div>
-                  {item.qty >= item.maxQty && (
-                    <p className="mt-1.5 text-xs text-bark-500">
-                      Больше нет в наличии — о крупной партии спросите в Telegram
-                    </p>
-                  )}
+                  </li>
+                ))}
+              </ul>
+
+              <aside className="oz-aside" aria-label="Итог заказа">
+                <div className="oz-summary-row">
+                  <span className="text-mut">{totalCount} {plural(totalCount, "растение", "растения", "растений")}</span>
                 </div>
-              </li>
-            ))}
-          </ul>
-
-          <aside className="card h-fit p-6" aria-label="Итог заказа">
-            <div className="flex items-baseline justify-between">
-              <p className="text-pine-700">
-                {totalCount} {plural(totalCount, "растение", "растения", "растений")}
-              </p>
-              <p className="text-2xl font-bold text-pine-900">{formatPrice(totalAmount)}</p>
+                <div className="oz-summary-row total">
+                  <span className="text-mut">Итого</span>
+                  <b className="num">{formatPrice(totalAmount)}</b>
+                </div>
+                <p className="oz-note-sign" style={{ margin: "10px 0 18px" }}>
+                  Стоимость доставки рассчитаем при подтверждении заказа.
+                </p>
+                <div style={{ display: "grid", gap: "10px" }}>
+                  <Link href="/checkout" className="o-btn o-btn--jade o-btn--wide">Оформить заказ</Link>
+                  <a href={telegramHref()} target="_blank" rel="noopener noreferrer" className="o-btn o-btn--wide">
+                    Заказать через Telegram
+                  </a>
+                </div>
+              </aside>
             </div>
-            <p className="mt-2 text-xs text-pine-500">
-              Стоимость доставки рассчитаем при подтверждении заказа
-            </p>
-            <div className="mt-5 flex flex-col gap-2.5">
-              <Link href="/checkout" className="btn-primary py-3.5">Оформить заказ</Link>
-              <a
-                href={telegramHref()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-telegram py-3.5"
-              >
-                Заказать через Telegram
-              </a>
-            </div>
-          </aside>
+          )}
         </div>
-      )}
-    </div>
+      </section>
+    </>
   );
 }

@@ -7,7 +7,7 @@ export type ProductWithRelations = Prisma.ProductGetPayload<{
 
 export type ProductListItem = ProductWithRelations & {
   priceFrom: number;
-  inStock: boolean;
+  available: boolean; // есть ли на складе
 };
 
 export function decorate(p: ProductWithRelations): ProductListItem {
@@ -15,92 +15,94 @@ export function decorate(p: ProductWithRelations): ProductListItem {
   return {
     ...p,
     priceFrom: prices.length ? Math.min(...prices) : 0,
-    inStock: p.variants.some((v) => v.stockQty > 0),
+    available: p.inStock > 0,
   };
 }
 
-import { SIZE_BUCKETS, variantHeight, type SizeBucket } from "@/lib/catalog-shared";
+const listInclude = {
+  category: true,
+  images: { orderBy: { sortOrder: "asc" } },
+  variants: { orderBy: { price: "asc" } },
+} satisfies Prisma.ProductInclude;
 
-export { SIZE_BUCKETS, type SizeBucket };
-
+// Группы фильтров каталога. Внутри группы — ИЛИ, между группами — И (§11).
 export type CatalogFilter = {
-  category?: string; // slug
-  q?: string;
-  inStock?: boolean;
-  priceMin?: number;
-  priceMax?: number;
-  size?: SizeBucket;
-  sort?: "popular" | "price_asc" | "price_desc" | "new";
+  kinds?: string[]; // названия категорий: «Пихты», «Ели» …
+  forms?: string[]; // crownForm
+  sizes?: string[]; // sizeBucket
+  stock?: boolean; // только в наличии
+  sort?: "default" | "price_asc" | "price_desc";
 };
 
-// Каталог питомника небольшой (десятки–сотни позиций), поэтому фильтры по
-// вычисляемым полям (минимальная цена, высота из label) применяем в памяти —
-// это проще и работает одинаково на SQLite и PostgreSQL.
 export async function getCatalogProducts(filter: CatalogFilter) {
+  const where: Prisma.ProductWhereInput = { published: true };
+  const and: Prisma.ProductWhereInput[] = [];
+
+  if (filter.kinds?.length) and.push({ category: { name: { in: filter.kinds } } });
+  if (filter.forms?.length) and.push({ crownForm: { in: filter.forms } });
+  if (filter.sizes?.length) and.push({ sizeBucket: { in: filter.sizes } });
+  if (filter.stock) and.push({ inStock: { gt: 0 } });
+  if (and.length) where.AND = and;
+
   const products = await prisma.product.findMany({
-    where: {
-      published: true,
-      ...(filter.category ? { category: { slug: filter.category } } : {}),
-    },
-    include: {
-      category: true,
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { price: "asc" } },
-    },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+    where,
+    include: listInclude,
+    orderBy: [{ featured: "desc" }, { inStock: "desc" }, { nameRu: "asc" }],
   });
 
   let items = products.map(decorate);
-
-  if (filter.q) {
-    const q = filter.q.toLowerCase();
-    items = items.filter(
-      (p) =>
-        p.nameRu.toLowerCase().includes(q) ||
-        p.nameLat.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-    );
-  }
-  if (filter.inStock) items = items.filter((p) => p.inStock);
-  if (filter.priceMin != null) items = items.filter((p) => p.priceFrom >= filter.priceMin!);
-  if (filter.priceMax != null) items = items.filter((p) => p.priceFrom <= filter.priceMax!);
-  if (filter.size) {
-    const bucket = SIZE_BUCKETS[filter.size];
-    items = items.filter((p) =>
-      p.variants.some((v) => {
-        const h = variantHeight(v.label);
-        return h != null && h >= bucket.min && h <= bucket.max;
-      })
-    );
-  }
-
-  switch (filter.sort) {
-    case "price_asc":
-      items.sort((a, b) => a.priceFrom - b.priceFrom);
-      break;
-    case "price_desc":
-      items.sort((a, b) => b.priceFrom - a.priceFrom);
-      break;
-    case "new":
-      items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-      break;
-    default:
-      // popular: featured первыми, потом в наличии
-      items.sort(
-        (a, b) =>
-          Number(b.featured) - Number(a.featured) ||
-          Number(b.inStock) - Number(a.inStock)
-      );
-  }
-
+  if (filter.sort === "price_asc") items.sort((a, b) => a.priceFrom - b.priceFrom);
+  else if (filter.sort === "price_desc") items.sort((a, b) => b.priceFrom - a.priceFrom);
   return items;
 }
 
-export async function getCategories() {
-  return prisma.category.findMany({
-    orderBy: { sortOrder: "asc" },
-    include: { _count: { select: { products: { where: { published: true } } } } },
-  });
+// Общее число сортов (для «из 46»)
+export function getTotalCount() {
+  return prisma.product.count({ where: { published: true } });
+}
+
+// Счётчики для фильтров — глобальные по каждому значению (как в макете)
+export async function getFilterFacets() {
+  const [categories, forms, sizes, stockCount] = await Promise.all([
+    prisma.category.findMany({
+      orderBy: { sortOrder: "asc" },
+      include: { _count: { select: { products: { where: { published: true } } } } },
+    }),
+    prisma.product.groupBy({
+      by: ["crownForm"],
+      where: { published: true, crownForm: { not: "" } },
+      _count: true,
+    }),
+    prisma.product.groupBy({
+      by: ["sizeBucket"],
+      where: { published: true, sizeBucket: { not: "" } },
+      _count: true,
+    }),
+    prisma.product.count({ where: { published: true, inStock: { gt: 0 } } }),
+  ]);
+
+  const FORM_ORDER = [
+    "Шаровидная",
+    "Коническая",
+    "Колонновидная",
+    "Стелющаяся",
+    "Подушковидная",
+    "Плакучая на штамбе",
+  ];
+  const SIZE_ORDER = ["до 1 м", "1–2 м", "выше 2 м"];
+
+  return {
+    kinds: categories
+      .filter((c) => c._count.products > 0)
+      .map((c) => ({ value: c.name, count: c._count.products })),
+    forms: forms
+      .map((f) => ({ value: f.crownForm, count: f._count }))
+      .sort((a, b) => FORM_ORDER.indexOf(a.value) - FORM_ORDER.indexOf(b.value)),
+    sizes: sizes
+      .map((s) => ({ value: s.sizeBucket, count: s._count }))
+      .sort((a, b) => SIZE_ORDER.indexOf(a.value) - SIZE_ORDER.indexOf(b.value)),
+    stockCount,
+  };
 }
 
 export async function getProductBySlug(slug: string) {
@@ -116,14 +118,25 @@ export async function getProductBySlug(slug: string) {
   return decorate(product);
 }
 
-export async function getFeaturedProducts(limit = 4) {
+export async function getRelatedProducts(product: ProductListItem, limit = 3) {
+  const products = await prisma.product.findMany({
+    where: {
+      published: true,
+      categoryId: product.categoryId,
+      id: { not: product.id },
+    },
+    include: listInclude,
+    orderBy: [{ featured: "desc" }, { inStock: "desc" }],
+    take: limit,
+  });
+  return products.map(decorate);
+}
+
+export async function getFeaturedProducts(limit = 3) {
   const products = await prisma.product.findMany({
     where: { published: true, featured: true },
-    include: {
-      category: true,
-      images: { orderBy: { sortOrder: "asc" } },
-      variants: { orderBy: { price: "asc" } },
-    },
+    include: listInclude,
+    orderBy: { inStock: "desc" },
     take: limit,
   });
   return products.map(decorate);

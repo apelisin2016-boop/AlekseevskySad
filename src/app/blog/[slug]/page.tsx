@@ -54,51 +54,30 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   return (
-    <article className="container-page py-8 sm:py-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <div className="mx-auto max-w-3xl">
-        <nav aria-label="Хлебные крошки" className="mb-5 text-sm text-pine-500">
-          <Link href="/" className="hover:text-pine-800">Главная</Link>
-          <span aria-hidden="true"> / </span>
-          <Link href="/blog" className="hover:text-pine-800">Блог</Link>
+    <article className="oz-sec" style={{ borderTop: 0 }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="o-wrap" style={{ maxWidth: "820px", paddingTop: "48px" }}>
+        <nav aria-label="Хлебные крошки" className="oz-crumbs">
+          <Link href="/">Главная</Link> / <Link href="/blog">Питомник</Link>
         </nav>
 
-        {post.publishedAt && (
-          <p className="text-sm text-pine-500">{formatDate(post.publishedAt)}</p>
-        )}
-        <h1 className="mt-2 font-serif text-3xl font-bold leading-tight text-pine-900 sm:text-4xl">
-          {post.title}
-        </h1>
+        {post.publishedAt && <p className="lab">{formatDate(post.publishedAt)}</p>}
+        <h1 className="oz-ph-h1" style={{ marginTop: "12px" }}>{post.title}</h1>
 
         {post.cover && (
-          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-cream-200">
-            <Image src={post.cover} alt="" fill priority sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+          <div className="relative mt-6 overflow-hidden rounded-[3px]" style={{ aspectRatio: "16/9", background: "#0a0f0c" }}>
+            <Image src={post.cover} alt="" fill priority sizes="(max-width: 820px) 100vw, 820px" className="object-cover" />
           </div>
         )}
 
-        <div
-          className="prose-custom mt-8"
-          dangerouslySetInnerHTML={{ __html: markdownToHtml(post.body) }}
-        />
+        <div className="o-prose" style={{ marginTop: "36px" }} dangerouslySetInnerHTML={{ __html: markdownToHtml(post.body) }} />
 
-        <div className="card mt-10 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="oz-note" style={{ marginTop: "48px", maxWidth: "none", display: "flex", gap: "20px", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
           <div>
-            <p className="font-serif text-lg font-bold text-pine-900">
-              Остались вопросы по посадке?
-            </p>
-            <p className="mt-1 text-sm text-pine-600">
-              Напишите нам — подскажем по вашему участку бесплатно.
-            </p>
+            <p style={{ fontSize: "18px" }}>Остались вопросы по посадке?</p>
+            <p className="oz-note-sign" style={{ marginTop: "6px" }}>Напишите нам — подскажем по вашему участку бесплатно.</p>
           </div>
-          <a
-            href={telegramHref()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-telegram shrink-0"
-          >
+          <a href={telegramHref()} target="_blank" rel="noopener noreferrer" className="o-btn o-btn--jade">
             Спросить в Telegram
           </a>
         </div>

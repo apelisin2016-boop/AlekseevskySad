@@ -8,17 +8,15 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <div className="container-page flex justify-center py-16 sm:py-24">
-      <div className="card max-w-md p-8 text-center sm:p-10">
-        <p className="text-4xl" aria-hidden="true">🌲</p>
-        <h1 className="mt-4 font-serif text-2xl font-bold text-pine-900">
-          Нет соединения с интернетом
-        </h1>
-        <p className="mt-3 leading-relaxed text-pine-600">
-          Похоже, вы офлайн. Страницы каталога, которые вы уже открывали,
-          доступны без сети — попробуйте вернуться в каталог.
+    <div className="o-wrap" style={{ display: "flex", justifyContent: "center", padding: "100px 40px 120px" }}>
+      <div className="oz-note" style={{ maxWidth: "480px", textAlign: "center", borderLeft: "1px solid var(--hair-soft)" }}>
+        <span className="lab">Офлайн</span>
+        <h1 className="oz-sec-h2" style={{ margin: "12px 0 10px" }}>Нет соединения</h1>
+        <p style={{ color: "var(--mut)", fontSize: "15px" }}>
+          Страницы каталога, которые вы уже открывали, доступны без сети —
+          попробуйте вернуться в каталог.
         </p>
-        <Link href="/catalog" className="btn-primary mt-6">Открыть каталог</Link>
+        <Link href="/catalog" className="o-btn o-btn--jade" style={{ marginTop: "24px" }}>Открыть каталог</Link>
       </div>
     </div>
   );

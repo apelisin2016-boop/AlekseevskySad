@@ -1,102 +1,64 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/LeadForm";
 import { TelegramIcon, VkIcon } from "@/components/layout/SocialIcons";
+import { Reveal } from "@/components/ui/Reveal";
 import { site, telHref, telegramHref, vkHref } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Контакты питомника",
-  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, Telegram, ВКонтакте, схема проезда.`,
+  title: "Контакты",
+  description: `Питомник «Алексеевский сад»: ${site.address}. ${site.workHours}. Телефон ${site.phone}, Telegram, ВКонтакте.`,
   alternates: { canonical: "/contacts" },
 };
 
 export default function ContactsPage() {
   return (
-    <div className="container-page py-8 sm:py-12">
-      <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">Контакты</h1>
-      <p className="mt-2 max-w-2xl text-pine-700">
-        Приезжайте выбирать растения вживую — покажем всё, что растёт в питомнике,
-        и поможем с выбором.
-      </p>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-5">
-          <div className="card p-6">
-            <h2 className="font-serif text-xl font-bold text-pine-900">Как нас найти</h2>
-            <ul className="mt-4 space-y-3 text-pine-800">
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 text-pine-500" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11Z" />
-                    <circle cx="12" cy="10" r="2.5" />
-                  </svg>
-                </span>
-                <span>{site.address}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 text-pine-500" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 7v5l3 2" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span>{site.workHours}</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-0.5 text-pine-500" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                <a href={telHref()} className="font-semibold hover:underline">{site.phone}</a>
-              </li>
-            </ul>
-            <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
-              <a href={telHref()} className="btn-primary">Позвонить</a>
-              <a
-                href={telegramHref()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-telegram"
-              >
-                <TelegramIcon size={18} /> Telegram
-              </a>
-              <a
-                href={vkHref()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn bg-[#0077ff] text-white hover:bg-[#0065d8]"
-              >
-                <VkIcon size={18} /> ВКонтакте
-              </a>
-            </div>
-            <p className="mt-3 text-xs text-pine-500">
-              Telegram — самый быстрый способ связаться. Отвечаем ежедневно.
+    <>
+      <section className="oz-ph">
+        <div className="o-wrap">
+          <Reveal>
+            <span className="lab">Череповец · зона 3–4</span>
+            <h1 className="oz-ph-h1">Контакты</h1>
+            <p className="oz-ph-p">
+              Приезжайте выбирать растения вживую или напишите — Telegram самый
+              быстрый способ, отвечаем ежедневно.
             </p>
-          </div>
+          </Reveal>
+        </div>
+      </section>
 
-          {/* Карта: замените src на iframe Яндекс.Карт с точкой питомника */}
-          <div className="card overflow-hidden">
-            <div className="flex aspect-[16/9] items-center justify-center bg-pine-50 text-center text-sm text-pine-500">
-              <div className="px-6">
-                <p className="font-medium">Здесь будет карта проезда</p>
-                <p className="mt-1 text-xs">
-                  Вставьте iframe Яндекс.Карт в src/app/contacts/page.tsx
-                </p>
-              </div>
+      <section className="oz-sec" style={{ borderTop: 0 }}>
+        <div className="o-wrap oz-contacts" style={{ paddingTop: 0 }}>
+          <Reveal className="oz-contacts-card">
+            <h2 className="oz-sec-h2" style={{ margin: "0 0 20px" }}>Как нас найти</h2>
+            <dl className="oz-cinfo">
+              <div><dt className="lab">Адрес</dt><dd>{site.address}</dd></div>
+              <div><dt className="lab">Часы</dt><dd>{site.workHours}</dd></div>
+              <div><dt className="lab">Телефон</dt><dd><a href={telHref()} className="oz-clink">{site.phone}</a></dd></div>
+            </dl>
+            <div className="oz-cbtns">
+              <a href={telHref()} className="o-btn">Позвонить</a>
+              <a href={telegramHref()} target="_blank" rel="noopener noreferrer" className="o-btn o-btn--jade">
+                <TelegramIcon size={17} /> Telegram
+              </a>
+              <a href={vkHref()} target="_blank" rel="noopener noreferrer" className="o-btn">
+                <VkIcon size={17} /> ВКонтакте
+              </a>
             </div>
-          </div>
-        </div>
+            {/* TODO [УТОЧНЯЕТСЯ]: карта проезда — вставьте iframe Яндекс.Карт с точкой питомника */}
+            <div className="oz-map">
+              <span className="lab">Здесь будет карта проезда</span>
+            </div>
+          </Reveal>
 
-        <div className="card h-fit p-6">
-          <h2 className="font-serif text-xl font-bold text-pine-900">Обратный звонок</h2>
-          <p className="mt-1 text-sm text-pine-600">
-            Оставьте номер — перезвоним, проконсультируем и посчитаем доставку.
-          </p>
-          <div className="mt-5">
+          <Reveal className="oz-contacts-card" delayIndex={1}>
+            <h2 className="oz-sec-h2" style={{ margin: "0 0 8px" }}>Обратный звонок</h2>
+            <p className="oz-ph-p" style={{ marginBottom: "22px", fontSize: "14px" }}>
+              Оставьте номер — перезвоним, проконсультируем и посчитаем доставку.
+            </p>
             <LeadForm />
-          </div>
+          </Reveal>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

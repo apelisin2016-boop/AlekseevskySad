@@ -9,11 +9,18 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <div className="container-page py-8 sm:py-12">
-      <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">
-        Оформление заказа
-      </h1>
-      <CheckoutForm paymentsEnabled={paymentsEnabled()} />
-    </div>
+    <>
+      <section className="oz-ph">
+        <div className="o-wrap">
+          <span className="lab">Оформление</span>
+          <h1 className="oz-ph-h1">Оформление заказа</h1>
+        </div>
+      </section>
+      <section className="oz-sec" style={{ borderTop: 0 }}>
+        <div className="o-wrap" style={{ paddingTop: 0 }}>
+          <CheckoutForm paymentsEnabled={paymentsEnabled()} />
+        </div>
+      </section>
+    </>
   );
 }

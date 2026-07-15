@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductGallery } from "@/components/product/ProductGallery";
-import { VariantPicker } from "@/components/product/VariantPicker";
-import { getProductBySlug } from "@/lib/catalog";
+import { Gallery } from "@/components/product/Gallery";
+import { BuyPanel } from "@/components/product/BuyPanel";
+import { SpecPassport } from "@/components/product/SpecPassport";
+import { GrowthScale } from "@/components/product/GrowthScale";
+import { GrowerNote } from "@/components/product/GrowerNote";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { Reveal } from "@/components/ui/Reveal";
+import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -15,8 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return {};
-  const title = product.nameRu;
-  const description = `${product.nameRu}${product.nameLat ? ` (${product.nameLat})` : ""} — от ${formatPrice(product.priceFrom)} в питомнике «Алексеевский сад», Череповец. ${product.inStock ? "В наличии." : "Уточните наличие."}`;
+  const title = `«${product.nameRu}» — ${site.name}`;
+  const description =
+    product.growerNote?.slice(0, 155) ||
+    `${product.nameRu} (${product.nameLat}) — от ${formatPrice(product.priceFrom)}. ${product.size10y} через 10 лет, зона ${product.hardinessZone}.`;
   return {
     title,
     description,
@@ -33,13 +40,14 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
+  const related = await getRelatedProducts(product);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.nameRu,
-    ...(product.nameLat ? { alternateName: product.nameLat } : {}),
-    description: product.description,
+    alternateName: product.nameLat,
+    description: product.growerNote || product.description,
     image: product.images.map((i) => `${site.url}${i.url}`),
     url: `${site.url}/product/${product.slug}`,
     category: product.category.name,
@@ -50,84 +58,102 @@ export default async function ProductPage({ params }: Props) {
       price: v.price,
       priceCurrency: "RUB",
       availability:
-        v.stockQty > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+        v.stockQty > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
       seller: { "@type": "GardenStore", name: site.name },
     })),
   };
 
   return (
-    <div className="container-page py-8 sm:py-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav aria-label="Хлебные крошки" className="mb-5 text-sm text-pine-500">
-        <Link href="/" className="hover:text-pine-800">Главная</Link>
-        <span aria-hidden="true"> / </span>
-        <Link href="/catalog" className="hover:text-pine-800">Каталог</Link>
-        <span aria-hidden="true"> / </span>
-        <Link href={`/catalog?category=${product.category.slug}`} className="hover:text-pine-800">
-          {product.category.name}
-        </Link>
-      </nav>
-
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <ProductGallery
-          images={product.images.map((i) => ({ id: i.id, url: i.url, alt: i.alt }))}
-          name={product.nameRu}
-        />
-
-        <div>
-          <h1 className="font-serif text-3xl font-bold leading-tight text-pine-900 sm:text-4xl">
-            {product.nameRu}
-          </h1>
-          {product.nameLat && (
-            <p className="mt-1.5 text-lg italic text-pine-500">{product.nameLat}</p>
-          )}
-
-          <div className="mt-6">
-            <VariantPicker
-              productSlug={product.slug}
-              productName={product.nameRu}
-              productUrl={`${site.url}/product/${product.slug}`}
-              image={product.images[0]?.url ?? ""}
-              variants={product.variants.map((v) => ({
-                id: v.id,
-                label: v.label,
-                price: v.price,
-                stockQty: v.stockQty,
-              }))}
+      <section className="oz-prtop">
+        <div className="o-wrap oz-prtop-grid">
+          <div>
+            <div className="oz-crumbs">
+              <Link href="/catalog">Каталог</Link> /{" "}
+              <Link href={`/catalog?kind=${encodeURIComponent(product.category.name)}`}>
+                {product.category.name}
+              </Link>
+            </div>
+            <Gallery
+              images={product.images.map((i) => ({ id: i.id, url: i.url, alt: i.alt }))}
+              name={product.nameRu}
             />
           </div>
 
-          <div className="mt-8 space-y-6">
-            {product.description && (
-              <section>
-                <h2 className="mb-2 font-serif text-xl font-bold text-pine-900">Описание</h2>
-                <p className="whitespace-pre-line leading-relaxed text-pine-800">
-                  {product.description}
-                </p>
-              </section>
-            )}
-            {product.careInfo && (
-              <section className="rounded-2xl bg-pine-50 p-5">
-                <h2 className="mb-2 flex items-center gap-2 font-serif text-xl font-bold text-pine-900">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="text-pine-600">
-                    <path d="M12 22V8M12 8C12 4 9 2 5 2c0 4 3 6 7 6Zm0 4c0-4 3-6 7-6 0 4-3 6-7 6Z" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Посадка и уход
-                </h2>
-                <p className="whitespace-pre-line leading-relaxed text-pine-800">
-                  {product.careInfo}
-                </p>
-              </section>
-            )}
-          </div>
+          <BuyPanel
+            productSlug={product.slug}
+            productName={product.nameRu}
+            latin={product.nameLat}
+            kind={product.category.name}
+            featured={product.featured}
+            image={product.images[0]?.url ?? ""}
+            winterTemp={product.winterTemp}
+            variants={product.variants.map((v) => ({
+              id: v.id,
+              label: v.label,
+              price: v.price,
+              stockQty: v.stockQty,
+            }))}
+          />
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="oz-sec">
+        <div className="o-wrap">
+          <Reveal>
+            <span className="lab">Паспорт растения</span>
+            <h2 className="oz-sec-h2">Что вы получите</h2>
+            <SpecPassport product={product} />
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="oz-sec">
+        <div className="o-wrap">
+          <Reveal>
+            <span className="lab">Размер во времени</span>
+            <h2 className="oz-sec-h2">Каким оно станет</h2>
+            <GrowthScale
+              heightNow={product.heightNow}
+              height10y={product.height10y}
+              height20y={product.height20y}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {product.growerNote && (
+        <section className="oz-sec">
+          <div className="o-wrap">
+            <Reveal>
+              <span className="lab">Из практики питомника</span>
+              <div className="mt-4">
+                <GrowerNote note={product.growerNote} />
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="oz-sec">
+          <div className="o-wrap">
+            <Reveal className="oz-rel-head">
+              <span className="lab">Из той же коллекции</span>
+              <h2 className="oz-sec-h2" style={{ marginBottom: 0 }}>Похожие сорта</h2>
+            </Reveal>
+            <div className="oz-grid oz-rel-grid">
+              {related.map((p, i) => (
+                <Reveal key={p.id} delayIndex={i}>
+                  <ProductCard product={p} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
