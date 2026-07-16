@@ -1,11 +1,39 @@
 import type { Config } from "tailwindcss";
 
+// Токены дизайн-системы «Оранжерея» продублированы сюда из globals.css,
+// чтобы работали утилиты (bg-night-800, text-mut, border-hair и т.д.).
+// Источник правды по значениям — CSS-переменные в globals.css.
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        // Глубокий хвойный зелёный — основной
+        // Фоны — три уровня глубины
+        night: {
+          950: "#050807",
+          900: "#070a09",
+          800: "#0c110e",
+          700: "#111814",
+        },
+        // Акцент — нефрит. Единственный цветной.
+        jade: {
+          DEFAULT: "#a9cdb8",
+          hi: "#bedcc9",
+          ink: "#0a1410",
+        },
+        // Текст
+        fg: "#e9edea",
+        mut: "#8d9994",
+        dim: "#616e69",
+        // «Под заказ» — мягкое золото
+        warn: "#d9b47a",
+        // Разделители и стеклянные поверхности
+        hair: "rgba(255,255,255,.10)",
+        "hair-soft": "rgba(255,255,255,.06)",
+        "surface-1": "rgba(255,255,255,.042)",
+        "surface-2": "rgba(255,255,255,.065)",
+
+        // ── Легаси-палитра: используется только админкой (.admin-light) ──
         pine: {
           50: "#f2f7f3",
           100: "#e0ede2",
@@ -19,7 +47,6 @@ const config: Config = {
           900: "#1e3828",
           950: "#101f16",
         },
-        // Тёплый кремовый фон
         cream: {
           50: "#fdfbf6",
           100: "#faf6ec",
@@ -27,7 +54,6 @@ const config: Config = {
           300: "#eadcbc",
           400: "#ddc697",
         },
-        // Древесно-коричневый
         bark: {
           400: "#a98263",
           500: "#8f684b",
@@ -35,7 +61,6 @@ const config: Config = {
           700: "#5d4231",
           800: "#4a352a",
         },
-        // Мягкий золотистый акцент
         gold: {
           300: "#e5c884",
           400: "#d8b25e",
@@ -44,21 +69,33 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ["var(--font-heading)", "Georgia", "serif"],
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
+        // Весь интерфейс
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        // ТОЛЬКО латинские названия сортов
+        serif: ["var(--font-lat)", "Georgia", "serif"],
       },
-      boxShadow: {
-        soft: "0 2px 12px -2px rgb(30 56 40 / 0.08), 0 4px 24px -4px rgb(30 56 40 / 0.06)",
-        card: "0 1px 3px rgb(30 56 40 / 0.06), 0 8px 24px -8px rgb(30 56 40 / 0.12)",
+      fontSize: {
+        hero: ["clamp(40px, 6.4vw, 92px)", { lineHeight: "1.02", letterSpacing: "-0.035em" }],
+        h1: ["clamp(32px, 4.6vw, 58px)", { lineHeight: "1.04", letterSpacing: "-0.035em" }],
+        h2: ["clamp(22px, 2.8vw, 32px)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        h3: ["clamp(20px, 2.4vw, 26px)", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        lead: "16.5px",
+        price: ["clamp(24px, 3vw, 32px)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
       },
-      keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(12px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
+      maxWidth: {
+        content: "1280px",
       },
-      animation: {
-        "fade-up": "fade-up 0.5s ease-out both",
+      transitionTimingFunction: {
+        // Одна кривая на весь сайт
+        expo: "cubic-bezier(.16, 1, .3, 1)",
+      },
+      screens: {
+        // Брейкпоинты из ТЗ
+        wide: "1080px",
+        show: "1000px",
+      },
+      backdropBlur: {
+        head: "18px",
       },
     },
   },

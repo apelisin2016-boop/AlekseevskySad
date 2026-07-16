@@ -11,7 +11,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-bold text-pine-900">Категории</h1>
+      <h1 className="text-2xl font-bold text-pine-900">Категории</h1>
 
       <div className="mt-5 space-y-3">
         {categories.map((c) => (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { Label } from "@/components/ui/Label";
 import { paymentsEnabled } from "@/lib/payments";
 
 export const metadata: Metadata = {
@@ -9,10 +10,9 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <div className="container-page py-8 sm:py-12">
-      <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">
-        Оформление заказа
-      </h1>
+    <div className="container-page pb-[110px] pt-16">
+      <Label>Шаг 2 из 2</Label>
+      <h1 className="h1 mt-[18px]">Оформление заказа</h1>
       <CheckoutForm paymentsEnabled={paymentsEnabled()} />
     </div>
   );

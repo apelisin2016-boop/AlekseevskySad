@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Button } from "@/components/ui/Button";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
 import { markdownToHtml } from "@/lib/markdown";
@@ -54,53 +55,60 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   return (
-    <article className="container-page py-8 sm:py-12">
+    <article className="container-page pb-[110px] pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto max-w-3xl">
-        <nav aria-label="Хлебные крошки" className="mb-5 text-sm text-pine-500">
-          <Link href="/" className="hover:text-pine-800">Главная</Link>
-          <span aria-hidden="true"> / </span>
-          <Link href="/blog" className="hover:text-pine-800">Блог</Link>
+        <nav
+          aria-label="Хлебные крошки"
+          className="mb-6 text-[11px] uppercase tracking-[.14em] text-dim"
+        >
+          <Link href="/blog" className="transition-colors hover:text-fg">
+            Журнал
+          </Link>
         </nav>
 
         {post.publishedAt && (
-          <p className="text-sm text-pine-500">{formatDate(post.publishedAt)}</p>
+          <p className="num text-[13px] text-dim">{formatDate(post.publishedAt)}</p>
         )}
-        <h1 className="mt-2 font-serif text-3xl font-bold leading-tight text-pine-900 sm:text-4xl">
-          {post.title}
-        </h1>
+        <h1 className="h1 mt-3">{post.title}</h1>
 
         {post.cover && (
-          <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-cream-200">
-            <Image src={post.cover} alt="" fill priority sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+          <div className="grain relative mt-8 aspect-[16/9] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C]">
+            <Image
+              src={post.cover}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
           </div>
         )}
 
         <div
-          className="prose-custom mt-8"
+          className="prose-custom mt-10"
           dangerouslySetInnerHTML={{ __html: markdownToHtml(post.body) }}
         />
 
-        <div className="card mt-10 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="card-glass mt-12 flex flex-col items-start gap-5 border-l-2 border-l-jade p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-serif text-lg font-bold text-pine-900">
-              Остались вопросы по посадке?
-            </p>
-            <p className="mt-1 text-sm text-pine-600">
+            <p className="h3">Остались вопросы по посадке?</p>
+            <p className="mt-2 text-sm text-mut">
               Напишите нам — подскажем по вашему участку бесплатно.
             </p>
           </div>
-          <a
+          <Button
+            variant="jade"
             href={site.vkUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-vk shrink-0"
+            className="shrink-0"
           >
             Написать в ВК
-          </a>
+          </Button>
         </div>
       </div>
     </article>

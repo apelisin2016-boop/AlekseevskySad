@@ -1,53 +1,57 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { PlantShot } from "@/components/catalog/PlantShot";
+import { Label } from "@/components/ui/Label";
 
 type GalleryImage = { id: string; url: string; alt: string };
 
+// Галерея: вертикальные превью + главный кадр, всё в пропорции 4:5 (ТЗ §3).
+// Превью — настоящие <button> с aria-pressed: работают с клавиатуры (§10).
+// Нет фото — PlantShot сам отдаст SVG-силуэт, отдельная ветка не нужна.
 export function ProductGallery({ images, name }: { images: GalleryImage[]; name: string }) {
   const [active, setActive] = useState(0);
-
-  if (images.length === 0) {
-    return (
-      <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-cream-200 text-pine-400">
-        Фотографии скоро появятся
-      </div>
-    );
-  }
-
-  const current = images[Math.min(active, images.length - 1)];
+  const current = images[active];
+  const hasThumbs = images.length > 1;
 
   return (
-    <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream-200 shadow-card">
-        <Image
-          src={current.url}
-          alt={current.alt || name}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-contain"
-        />
-      </div>
-      {images.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Миниатюры фотографий">
+    <div
+      className={`grid gap-3.5 ${hasThumbs ? "min-[641px]:grid-cols-[72px_1fr]" : "grid-cols-1"}`}
+    >
+      {hasThumbs && (
+        <div className="flex gap-2.5 max-[640px]:order-2 max-[640px]:flex-row min-[641px]:flex-col">
           {images.map((img, i) => (
             <button
               key={img.id}
               type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Фото ${i + 1}`}
               aria-pressed={i === active}
-              className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
-                i === active ? "border-pine-600" : "border-transparent hover:border-pine-300"
+              aria-label={`Кадр ${i + 1}`}
+              onClick={() => setActive(i)}
+              className={`overflow-hidden rounded-[2px] border transition-colors duration-500 ease-expo max-[640px]:w-16 max-[640px]:shrink-0 ${
+                i === active ? "border-jade" : "border-hair-soft hover:border-hair"
               }`}
             >
-              <Image src={img.url} alt="" fill sizes="80px" className="object-contain" />
+              <PlantShot src={img.url} alt="" sizes="72px" className="aspect-[4/5]" />
             </button>
           ))}
         </div>
       )}
+
+      <div>
+        <figure className="overflow-hidden rounded-[3px] border border-hair">
+          <PlantShot
+            src={current?.url}
+            alt={current?.alt || name}
+            sizes="(max-width: 1080px) 100vw, 640px"
+            priority
+            className="aspect-[4/5]"
+          />
+        </figure>
+        <figcaption className="mt-3 flex justify-between gap-4">
+          <Label>Экземпляр с площадки</Label>
+          <Label>Фото до отправки</Label>
+        </figcaption>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import type { CrownForm, SizeBucket10y } from "../../src/lib/plant-facts";
+
 export interface PlantData {
   slug: string;
   nameRu: string;
@@ -20,6 +22,28 @@ export interface PlantData {
     price: number;
     stockQty: number;
   }[];
+
+  // ── Паспорт сорта (дизайн-система «Оранжерея», §8) ──
+  // Всё необязательное и работает как переопределение.
+  //
+  // crownForm / light / soil: если не заданы, сид выведет их из nameRu,
+  // description и careInfo (src/lib/plant-facts.ts). Задавайте здесь, когда
+  // автоматика ошиблась — правка переживёт пересид, в отличие от правки
+  // через админку.
+  crownForm?: CrownForm;
+  light?: string;
+  soil?: string;
+
+  // Измеряемые факты о росте. Вывести неоткуда — заполняет питомник.
+  // Пока пусто, блок «Размер во времени» и фильтр по размеру не показываются.
+  growthPerYear?: string; // «3–5 см»
+  size10y?: string; // «70 × 75 см»
+  sizeBucket?: SizeBucket10y; // «до 1 м» | «1–2 м» | «выше 2 м»
+  heightNow?: number; // см, сейчас
+  height10y?: number; // см, через 10 лет
+  height20y?: number; // см, через 20 лет
+  winterTemp?: number; // «зимовала при −31 °C» → -31
+  growerNote?: string; // заметка о сорте от лица питомника («мы»/безлично)
 }
 
 // Каталог полностью заменён по актуальному списку питомника (46 уникальных

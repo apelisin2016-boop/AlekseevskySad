@@ -30,7 +30,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-bold text-pine-900">Сводка</h1>
+      <h1 className="text-2xl font-bold text-pine-900">Сводка</h1>
 
       <div className="mt-5 grid grid-cols-3 gap-3">
         {tiles.map((t) => (
@@ -44,7 +44,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       <section className="mt-8">
-        <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">Последние заказы</h2>
+        <h2 className="mb-3 text-lg font-bold text-pine-900">Последние заказы</h2>
         {recentOrders.length === 0 ? (
           <p className="card p-5 text-sm text-pine-500">Заказов пока нет</p>
         ) : (
@@ -77,7 +77,7 @@ export default async function AdminDashboardPage() {
 
       {zeroStock.length > 0 && (
         <section className="mt-8">
-          <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">
+          <h2 className="mb-3 text-lg font-bold text-pine-900">
             Закончились на складе
           </h2>
           <ul className="card divide-y divide-pine-100">

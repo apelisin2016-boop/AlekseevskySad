@@ -21,7 +21,7 @@ export default async function AdminEditPostPage({
         ← К списку статей
       </Link>
       <div className="mt-2 flex items-start justify-between gap-3">
-        <h1 className="font-serif text-2xl font-bold text-pine-900">Редактирование статьи</h1>
+        <h1 className="text-2xl font-bold text-pine-900">Редактирование статьи</h1>
         {!post.draft && (
           <Link
             href={`/blog/${post.slug}`}

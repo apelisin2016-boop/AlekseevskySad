@@ -39,7 +39,7 @@ export default async function AdminEditProductPage({
         ← К списку товаров
       </Link>
       <div className="mt-2 flex items-start justify-between gap-3">
-        <h1 className="font-serif text-2xl font-bold text-pine-900">{product.nameRu}</h1>
+        <h1 className="text-2xl font-bold text-pine-900">{product.nameRu}</h1>
         <Link
           href={`/product/${product.slug}`}
           className="shrink-0 text-sm text-pine-600 underline underline-offset-2 hover:text-pine-900"
@@ -53,7 +53,7 @@ export default async function AdminEditProductPage({
 
         {/* Варианты и остатки */}
         <section>
-          <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">
+          <h2 className="mb-3 text-lg font-bold text-pine-900">
             Размеры, цены и склад
           </h2>
           <div className="space-y-3">
@@ -141,7 +141,7 @@ export default async function AdminEditProductPage({
 
         {/* Фотографии */}
         <section>
-          <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">Фотографии</h2>
+          <h2 className="mb-3 text-lg font-bold text-pine-900">Фотографии</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {product.images.map((img) => (
               <div key={img.id} className="card overflow-hidden">

@@ -1,128 +1,87 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
-import { CatalogFilters } from "@/components/catalog/CatalogFilters";
+import { ActiveChips } from "@/components/catalog/ActiveChips";
+import { EmptyState } from "@/components/catalog/EmptyState";
+import { FilterRail } from "@/components/catalog/FilterRail";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { Label } from "@/components/ui/Label";
+import { Reveal } from "@/components/ui/Reveal";
+import { getCatalogProducts } from "@/lib/catalog";
 import {
-  getCatalogProducts,
-  getCategories,
-  type CatalogFilter,
-  type SizeBucket,
-} from "@/lib/catalog";
+  applyQuery,
+  availableGroups,
+  countFor,
+  parseCatalogQuery,
+  toCatalogItem,
+} from "@/lib/catalog-filters";
 import { plural } from "@/lib/format";
+import { SITE_CONFIG } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Каталог хвойных растений",
+  title: "Каталог растений",
   description:
-    "Ели, сосны, можжевельники, туи, пихты и лиственницы из питомника в Череповце. Актуальное наличие, размеры и цены.",
+    "Хвойные и лиственные сорта питомника «Алексеевский сад»: ели, пихты, сосны, лиственницы, туи и клёны. Зимостойкость 3–4 по факту зимовки в Вологодской области.",
   alternates: { canonical: "/catalog" },
 };
-
-// Каталог зависит от остатков — рендерим на каждый запрос
-export const dynamic = "force-dynamic";
-
-const PER_PAGE = 12;
-
-type SearchParams = { [key: string]: string | string[] | undefined };
-
-function str(v: string | string[] | undefined): string | undefined {
-  return typeof v === "string" && v !== "" ? v : undefined;
-}
 
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const filter: CatalogFilter = {
-    category: str(sp.category),
-    q: str(sp.q),
-    inStock: sp.inStock === "1",
-    priceMin: str(sp.priceMin) ? Number(str(sp.priceMin)) : undefined,
-    priceMax: str(sp.priceMax) ? Number(str(sp.priceMax)) : undefined,
-    size: str(sp.size) as SizeBucket | undefined,
-    sort: str(sp.sort) as CatalogFilter["sort"],
-  };
+  const query = parseCatalogQuery(sp);
 
-  const [categories, items] = await Promise.all([
-    getCategories(),
-    getCatalogProducts(filter),
-  ]);
+  const all = (await getCatalogProducts({})).map(toCatalogItem);
+  const groups = availableGroups(all);
+  const items = applyQuery(all, query);
 
-  const page = Math.max(1, Number(str(sp.page) ?? "1") || 1);
-  const totalPages = Math.max(1, Math.ceil(items.length / PER_PAGE));
-  const pageItems = items.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-
-  const activeCategory = categories.find((c) => c.slug === filter.category);
-
-  function pageHref(p: number) {
-    const next = new URLSearchParams();
-    for (const [k, v] of Object.entries(sp)) {
-      if (typeof v === "string" && v) next.set(k, v);
+  // Счётчики считаем один раз на сервере и отдаём плоской картой — клиенту
+  // незачем таскать весь каталог ради чисел рядом с чекбоксами.
+  const counts: Record<string, number> = {};
+  for (const group of groups) {
+    for (const value of group.options) {
+      counts[`${group.key}:${value}`] = countFor(all, query, group.key, value);
     }
-    if (p > 1) next.set("page", String(p));
-    else next.delete("page");
-    return `/catalog${next.size ? `?${next}` : ""}`;
   }
-
   return (
-    <div className="container-page py-8 pb-40 sm:py-12 sm:pb-16">
-      <nav aria-label="Хлебные крошки" className="mb-4 text-sm text-pine-500">
-        <Link href="/" className="hover:text-pine-800">Главная</Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-pine-800">Каталог</span>
-      </nav>
+    <>
+      <section className="container-page pb-[34px] pt-16">
+        <Reveal>
+          <Label>Коллекция · зона 3–4 · {SITE_CONFIG.region}</Label>
+          <h1 className="h1 mb-3.5 mt-[18px]">Каталог растений</h1>
+          <p className="max-w-[48ch] text-base text-mut">
+            {all.length} {plural(all.length, "сорт", "сорта", "сортов")}, выращенных на нашей
+            площадке: хвойные, штамбовые формы и клёны. Зону зимостойкости указываем по факту
+            зимовки у нас, а не по каталогу поставщика.
+          </p>
+        </Reveal>
+      </section>
 
-      <h1 className="font-serif text-3xl font-bold text-pine-900 sm:text-4xl">
-        {activeCategory ? activeCategory.name : "Каталог хвойных"}
-      </h1>
-      {activeCategory?.description && (
-        <p className="mt-2 max-w-2xl text-pine-700">{activeCategory.description}</p>
-      )}
+      <section className="container-page grid items-start gap-14 pb-[110px] show:grid-cols-[240px_1fr]">
+        <FilterRail groups={groups} query={query} counts={counts} />
 
-      <div className="mt-6">
-        <Suspense>
-          <CatalogFilters
-            categories={categories.map((c) => ({
-              slug: c.slug,
-              name: c.name,
-              count: c._count.products,
-            }))}
-          />
-        </Suspense>
-      </div>
+        <div>
+          <div className="mb-[26px] flex flex-wrap items-center justify-between gap-5 border-b border-hair-soft pb-[22px]">
+            <ActiveChips query={query} />
+            <span className="whitespace-nowrap text-[13px] text-mut">
+              Найдено <b className="num font-normal text-fg">{items.length}</b>{" "}
+              {plural(items.length, "сорт", "сорта", "сортов")} из {all.length}
+            </span>
+          </div>
 
-      <p className="mt-6 text-sm text-pine-500" role="status">
-        {items.length > 0
-          ? `${items.length} ${plural(items.length, "растение", "растения", "растений")}`
-          : "Ничего не найдено — попробуйте изменить фильтры"}
-      </p>
-
-      <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {pageItems.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-
-      {totalPages > 1 && (
-        <nav aria-label="Страницы каталога" className="mt-10 flex justify-center gap-2">
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={pageHref(p)}
-              aria-current={p === page ? "page" : undefined}
-              className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-semibold transition-colors ${
-                p === page
-                  ? "bg-pine-700 text-cream-50"
-                  : "bg-white text-pine-800 hover:bg-pine-50"
-              }`}
-            >
-              {p}
-            </Link>
-          ))}
-        </nav>
-      )}
-    </div>
+          {items.length ? (
+            <div className="grid gap-[22px] sm:grid-cols-2 show:grid-cols-3">
+              {items.map((product, i) => (
+                <Reveal key={product.id} index={i}>
+                  <ProductCard product={product} priority={i < 3} />
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <EmptyState />
+          )}
+        </div>
+      </section>
+    </>
   );
 }

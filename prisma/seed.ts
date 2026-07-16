@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { plantsCatalog } from "./data/plants";
+import { deriveCrownForm, deriveLight, deriveSoil } from "../src/lib/plant-facts";
 
 const prisma = new PrismaClient();
 
@@ -183,6 +184,25 @@ async function main() {
   // Реальные товары и варианты (prisma/data/plants.ts)
   for (const item of plantsCatalog) {
     const categoryId = categoriesMap[item.categorySlug];
+
+    // Паспорт сорта (§8). Явное значение из plants.ts всегда важнее
+    // автоматики: деривация — лишь заготовка, чтобы не заполнять 46 сортов
+    // руками. Измеряемые факты о росте остаются пустыми, пока их не даст
+    // питомник, — витрина тогда просто не покажет соответствующий блок.
+    const facts = {
+      crownForm: item.crownForm ?? deriveCrownForm(item.nameRu, item.description) ?? "",
+      light: item.light ?? deriveLight(item.careInfo),
+      soil: item.soil ?? deriveSoil(item.careInfo),
+      growthPerYear: item.growthPerYear ?? "",
+      size10y: item.size10y ?? "",
+      sizeBucket: item.sizeBucket ?? "",
+      heightNow: item.heightNow ?? null,
+      height10y: item.height10y ?? null,
+      height20y: item.height20y ?? null,
+      winterTemp: item.winterTemp ?? null,
+      growerNote: item.growerNote ?? "",
+    };
+
     const product = await prisma.product.upsert({
       where: { slug: item.slug },
       update: {
@@ -192,6 +212,7 @@ async function main() {
         careInfo: item.careInfo,
         categoryId,
         published: true,
+        ...facts,
       },
       create: {
         slug: item.slug,
@@ -201,6 +222,7 @@ async function main() {
         careInfo: item.careInfo,
         categoryId,
         published: true,
+        ...facts,
       },
     });
     for (const variant of item.variants) {

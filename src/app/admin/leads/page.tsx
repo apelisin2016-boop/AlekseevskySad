@@ -19,7 +19,7 @@ export default async function AdminLeadsPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-bold text-pine-900">Заявки</h1>
+      <h1 className="text-2xl font-bold text-pine-900">Заявки</h1>
       <p className="mt-1 text-sm text-pine-500">
         Обращения с формы обратной связи и запросы обратного звонка
       </p>

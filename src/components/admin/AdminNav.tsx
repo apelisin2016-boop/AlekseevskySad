@@ -52,7 +52,7 @@ export function AdminNav() {
       {/* Верхняя панель */}
       <header className="sticky top-0 z-40 border-b border-pine-100 bg-pine-900 text-cream-50">
         <div className="flex h-14 items-center justify-between px-4 sm:px-6">
-          <Link href="/admin" className="font-serif text-lg font-bold">
+          <Link href="/admin" className="text-lg font-bold">
             Алексеевский сад · Админка
           </Link>
           <div className="flex items-center gap-3">

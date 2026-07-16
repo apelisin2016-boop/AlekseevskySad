@@ -23,7 +23,7 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <h1 className="font-serif text-2xl font-bold text-pine-900">Заказы</h1>
+      <h1 className="text-2xl font-bold text-pine-900">Заказы</h1>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Link

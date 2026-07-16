@@ -1,12 +1,73 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
+import { Button } from "@/components/ui/Button";
+import { Label } from "@/components/ui/Label";
 import { DELIVERY_METHODS, type DeliveryMethod, type PaymentMethod } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import { site } from "@/lib/site";
+
+// Опция-радио в стиле системы: выбранная заливается нефритом, как переключатель
+// размера в BuyPanel. Радио настоящее — клавиатура и скринридер работают (§10).
+function Choice({
+  name,
+  value,
+  checked,
+  onSelect,
+  title,
+  hint,
+}: {
+  name: string;
+  value: string;
+  checked: boolean;
+  onSelect: () => void;
+  title: string;
+  hint?: string;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-[2px] border p-3.5 transition-all duration-500 ease-expo ${
+        checked ? "border-jade bg-jade/10" : "border-hair bg-surface-1 hover:border-jade/50"
+      }`}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={checked}
+        onChange={onSelect}
+        className="mt-1 h-3.5 w-3.5 shrink-0 accent-jade"
+      />
+      <span>
+        <span className={`block text-sm ${checked ? "text-fg" : "text-fg"}`}>{title}</span>
+        {hint && <span className="mt-0.5 block text-xs text-mut">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+function Field({
+  id,
+  label,
+  children,
+  className,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="label">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) {
   const { items, ready, totalAmount, clear } = useCart();
@@ -29,11 +90,13 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
       hint: "Наличными или картой при самовывозе / доставке",
     },
     ...(paymentsEnabled
-      ? [{
-          value: "online" as PaymentMethod,
-          label: "Онлайн-оплата",
-          hint: "Банковская карта или СБП — перейдёте на страницу оплаты",
-        }]
+      ? [
+          {
+            value: "online" as PaymentMethod,
+            label: "Онлайн-оплата",
+            hint: "Банковская карта или СБП — перейдёте на страницу оплаты",
+          },
+        ]
       : []),
     {
       value: "vk",
@@ -88,21 +151,25 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
 
   if (ready && items.length === 0) {
     return (
-      <div className="card mt-8 p-8 text-center">
-        <p className="text-pine-700">Корзина пуста — добавьте растения из каталога</p>
-        <Link href="/catalog" className="btn-primary mt-5">В каталог</Link>
+      <div className="mt-8 rounded-[3px] border border-dashed border-hair px-[30px] py-14 text-center">
+        <h2 className="text-xl font-light">Корзина пуста</h2>
+        <p className="mx-auto mt-2.5 max-w-[44ch] text-[15px] text-mut">
+          Добавьте растения из каталога — и вернётесь сюда.
+        </p>
+        <Button variant="jade" href="/catalog" className="mt-[22px]">
+          В каталог
+        </Button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-8">
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-4 font-serif text-xl font-bold text-pine-900">Контакты</h2>
+    <form onSubmit={handleSubmit} className="mt-8 grid gap-8 show:grid-cols-[1fr_340px] show:items-start">
+      <div className="space-y-6">
+        <section className="card p-6">
+          <h2 className="h3 mb-5">Контакты</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="co-name" className="label">Имя *</label>
+            <Field id="co-name" label="Имя *">
               <input
                 id="co-name"
                 required
@@ -111,9 +178,8 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
                 autoComplete="name"
                 className="input"
               />
-            </div>
-            <div>
-              <label htmlFor="co-phone" className="label">Телефон *</label>
+            </Field>
+            <Field id="co-phone" label="Телефон *">
               <input
                 id="co-phone"
                 required
@@ -122,11 +188,10 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+7 (___) ___-__-__"
                 autoComplete="tel"
-                className="input"
+                className="input num"
               />
-            </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="co-email" className="label">E-mail (для чека онлайн-оплаты)</label>
+            </Field>
+            <Field id="co-email" label="E-mail (для чека онлайн-оплаты)" className="sm:col-span-2">
               <input
                 id="co-email"
                 type="email"
@@ -135,130 +200,125 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
                 autoComplete="email"
                 className="input"
               />
-            </div>
+            </Field>
           </div>
         </section>
 
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-4 font-serif text-xl font-bold text-pine-900">Получение</h2>
+        <section className="card p-6">
+          <h2 className="h3 mb-5">Получение</h2>
           <div className="space-y-2.5" role="radiogroup" aria-label="Способ получения">
-            {(Object.entries(DELIVERY_METHODS) as [DeliveryMethod, string][]).map(([value, label]) => (
-              <label
-                key={value}
-                className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition-colors ${
-                  deliveryMethod === value
-                    ? "border-pine-600 bg-pine-50"
-                    : "border-pine-200 bg-white hover:border-pine-400"
-                }`}
-              >
-                <input
-                  type="radio"
+            {(Object.entries(DELIVERY_METHODS) as [DeliveryMethod, string][]).map(
+              ([value, label]) => (
+                <Choice
+                  key={value}
                   name="delivery"
                   value={value}
                   checked={deliveryMethod === value}
-                  onChange={() => setDeliveryMethod(value)}
-                  className="h-4 w-4 accent-pine-700"
+                  onSelect={() => setDeliveryMethod(value)}
+                  title={label}
                 />
-                <span className="text-sm font-medium text-pine-900">{label}</span>
-              </label>
-            ))}
+              ),
+            )}
           </div>
+
           {deliveryMethod === "pickup" ? (
-            <p className="mt-3 text-sm text-pine-600">
+            <p className="mt-4 text-sm text-mut">
               {site.address} · {site.workHours}
             </p>
           ) : (
-            <div className="mt-4">
-              <label htmlFor="co-address" className="label">Адрес доставки *</label>
-              <input
-                id="co-address"
-                required
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Город / посёлок, улица, дом"
-                autoComplete="street-address"
-                className="input"
-              />
-              <p className="mt-2 text-xs text-pine-500">
+            <div className="mt-5">
+              <Field id="co-address" label="Адрес доставки *">
+                <input
+                  id="co-address"
+                  required
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Город / посёлок, улица, дом"
+                  autoComplete="street-address"
+                  className="input"
+                />
+              </Field>
+              <p className="mt-2 text-xs text-dim">
                 Стоимость доставки зависит от адреса и объёма — согласуем при подтверждении.
               </p>
             </div>
           )}
         </section>
 
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-4 font-serif text-xl font-bold text-pine-900">Оплата</h2>
+        <section className="card p-6">
+          <h2 className="h3 mb-5">Оплата</h2>
           <div className="space-y-2.5" role="radiogroup" aria-label="Способ оплаты">
             {paymentOptions.map((opt) => (
-              <label
+              <Choice
                 key={opt.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
-                  paymentMethod === opt.value
-                    ? "border-pine-600 bg-pine-50"
-                    : "border-pine-200 bg-white hover:border-pine-400"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  value={opt.value}
-                  checked={paymentMethod === opt.value}
-                  onChange={() => setPaymentMethod(opt.value)}
-                  className="mt-0.5 h-4 w-4 accent-pine-700"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-pine-900">{opt.label}</span>
-                  <span className="block text-xs text-pine-500">{opt.hint}</span>
-                </span>
-              </label>
+                name="payment"
+                value={opt.value}
+                checked={paymentMethod === opt.value}
+                onSelect={() => setPaymentMethod(opt.value)}
+                title={opt.label}
+                hint={opt.hint}
+              />
             ))}
           </div>
-          <div className="mt-4">
-            <label htmlFor="co-comment" className="label">Комментарий к заказу</label>
-            <textarea
-              id="co-comment"
-              rows={3}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Например: нужна помощь с посадкой"
-              className="input resize-y"
-            />
+          <div className="mt-5">
+            <Field id="co-comment" label="Комментарий к заказу">
+              <textarea
+                id="co-comment"
+                rows={3}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Например: нужна помощь с посадкой"
+                className="input resize-y"
+              />
+            </Field>
           </div>
         </section>
       </div>
 
       <aside className="card h-fit p-6" aria-label="Состав заказа">
-        <h2 className="font-serif text-lg font-bold text-pine-900">Ваш заказ</h2>
+        <Label>Ваш заказ</Label>
         <ul className="mt-4 space-y-3 text-sm">
           {items.map((i) => (
             <li key={i.variantId} className="flex justify-between gap-3">
-              <span className="text-pine-800">
+              <span>
                 {i.productName}
-                <span className="block text-xs text-pine-500">
+                <span className="num mt-0.5 block text-xs text-mut">
                   {i.variantLabel} × {i.qty}
                 </span>
               </span>
-              <span className="shrink-0 font-semibold text-pine-900">
-                {formatPrice(i.price * i.qty)}
-              </span>
+              <span className="num shrink-0">{formatPrice(i.price * i.qty)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex items-baseline justify-between border-t border-pine-100 pt-4">
-          <span className="text-pine-700">Итого</span>
-          <span className="text-2xl font-bold text-pine-900">{formatPrice(totalAmount)}</span>
+
+        <div className="mt-5 flex items-baseline justify-between border-t border-hair-soft pt-4">
+          <span className="text-[13px] text-mut">Итого</span>
+          <span className="num text-price font-extralight">{formatPrice(totalAmount)}</span>
         </div>
+
+        {/* Красного в системе нет: единственный сигнальный цвет — --warn. */}
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">
+          <p
+            role="alert"
+            className="mt-4 rounded-[2px] border border-warn/30 bg-warn/10 p-3 text-sm text-warn"
+          >
             {error}
           </p>
         )}
-        <button type="submit" disabled={submitting || !ready} className="btn-primary mt-5 w-full py-3.5">
+
+        <Button
+          type="submit"
+          variant="jade"
+          wide
+          disabled={submitting || !ready}
+          className="mt-5"
+        >
           {submitting ? "Оформляем…" : "Подтвердить заказ"}
-        </button>
-        <p className="mt-3 text-xs leading-relaxed text-pine-500">
-          Нажимая кнопку, вы соглашаетесь на обработку персональных данных для
-          выполнения заказа.
+        </Button>
+
+        <p className="mt-3 text-xs leading-relaxed text-dim">
+          Нажимая кнопку, вы соглашаетесь на обработку персональных данных для выполнения
+          заказа.
         </p>
       </aside>
     </form>

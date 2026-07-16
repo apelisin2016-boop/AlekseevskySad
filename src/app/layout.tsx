@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter_Tight, Spectral } from "next/font/google";
 import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -8,17 +8,24 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { LocalBusinessJsonLd } from "@/components/seo/LocalBusinessJsonLd";
+import { PlantSprite } from "@/components/catalog/PlantSprite";
 import "./globals.css";
 
-const heading = Playfair_Display({
+// Два шрифта, больше не нужно (ТЗ §2).
+// Inter Tight — весь интерфейс, базовый вес 300.
+const sans = Inter_Tight({
   subsets: ["cyrillic", "latin"],
-  variable: "--font-heading",
+  weight: ["200", "300", "400", "500"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const body = Inter({
-  subsets: ["cyrillic", "latin"],
-  variable: "--font-body",
+// Spectral — только латинские названия сортов, italic (компонент LatinName).
+const lat = Spectral({
+  subsets: ["latin"],
+  weight: ["300", "400"],
+  style: ["italic"],
+  variable: "--font-lat",
   display: "swap",
 });
 
@@ -50,15 +57,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1e3828",
+  // В тон корневому фону — адресная строка мобильного браузера сливается с сайтом
+  themeColor: "#070A09",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${heading.variable} ${body.variable}`}>
+    <html lang="ru" className={`${sans.variable} ${lat.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
+        {/* Определения SVG-плейсхолдера — один раз на документ (см. PlantSprite) */}
+        <PlantSprite />
         <CartProvider>
           <Header />
           <main className="flex-1">{children}</main>

@@ -37,7 +37,7 @@ export default async function AdminOrderPage({
         ← Ко всем заказам
       </Link>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-2xl font-bold text-pine-900">Заказ {order.number}</h1>
+        <h1 className="text-2xl font-bold text-pine-900">Заказ {order.number}</h1>
         <OrderStatusBadge status={order.status as OrderStatus} />
         <PaymentStatusBadge status={order.paymentStatus as PaymentStatus} />
       </div>
@@ -46,7 +46,7 @@ export default async function AdminOrderPage({
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {/* Клиент */}
         <section className="card p-5">
-          <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">Клиент</h2>
+          <h2 className="mb-3 text-lg font-bold text-pine-900">Клиент</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-pine-500">Имя</dt>
@@ -98,7 +98,7 @@ export default async function AdminOrderPage({
 
         {/* Статусы */}
         <section className="card p-5">
-          <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">Статусы</h2>
+          <h2 className="mb-3 text-lg font-bold text-pine-900">Статусы</h2>
           <form action={updateOrderStatus} className="flex items-end gap-2">
             <input type="hidden" name="id" value={order.id} />
             <div className="flex-1">
@@ -136,7 +136,7 @@ export default async function AdminOrderPage({
 
       {/* Состав */}
       <section className="card mt-5 p-5">
-        <h2 className="mb-3 font-serif text-lg font-bold text-pine-900">Состав заказа</h2>
+        <h2 className="mb-3 text-lg font-bold text-pine-900">Состав заказа</h2>
         <ul className="divide-y divide-pine-100">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-3 text-sm">

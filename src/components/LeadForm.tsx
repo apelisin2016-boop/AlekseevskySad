@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 
 export function LeadForm() {
   const [name, setName] = useState("");
@@ -34,9 +35,12 @@ export function LeadForm() {
 
   if (state === "done") {
     return (
-      <div className="rounded-2xl bg-pine-50 p-6 text-center" role="status">
-        <p className="font-serif text-xl font-bold text-pine-900">Заявка отправлена!</p>
-        <p className="mt-2 text-sm text-pine-700">
+      <div
+        className="card-glass border-l-2 border-l-jade p-6 text-center"
+        role="status"
+      >
+        <p className="h3">Заявка отправлена</p>
+        <p className="mt-2 text-sm text-mut">
           Перезвоним в рабочее время — обычно в течение часа.
         </p>
       </div>
@@ -46,7 +50,9 @@ export function LeadForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="lead-name" className="label">Имя *</label>
+        <label htmlFor="lead-name" className="label">
+          Имя *
+        </label>
         <input
           id="lead-name"
           required
@@ -57,7 +63,9 @@ export function LeadForm() {
         />
       </div>
       <div>
-        <label htmlFor="lead-phone" className="label">Телефон *</label>
+        <label htmlFor="lead-phone" className="label">
+          Телефон *
+        </label>
         <input
           id="lead-phone"
           required
@@ -66,11 +74,13 @@ export function LeadForm() {
           onChange={(e) => setPhone(e.target.value)}
           placeholder="+7 (___) ___-__-__"
           autoComplete="tel"
-          className="input"
+          className="input num"
         />
       </div>
       <div>
-        <label htmlFor="lead-message" className="label">Вопрос или комментарий</label>
+        <label htmlFor="lead-message" className="label">
+          Вопрос или комментарий
+        </label>
         <textarea
           id="lead-message"
           rows={3}
@@ -80,13 +90,22 @@ export function LeadForm() {
           className="input resize-y"
         />
       </div>
+
+      {/* Красного в системе нет: единственный сигнальный цвет — --warn. */}
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>
+        <p
+          role="alert"
+          className="rounded-[2px] border border-warn/30 bg-warn/10 p-3 text-sm text-warn"
+        >
+          {error}
+        </p>
       )}
-      <button type="submit" disabled={state === "sending"} className="btn-primary w-full py-3">
+
+      <Button type="submit" variant="jade" wide disabled={state === "sending"}>
         {state === "sending" ? "Отправляем…" : "Заказать обратный звонок"}
-      </button>
-      <p className="text-xs leading-relaxed text-pine-500">
+      </Button>
+
+      <p className="text-xs leading-relaxed text-dim">
         Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
       </p>
     </form>

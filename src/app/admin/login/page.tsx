@@ -28,7 +28,7 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="card w-full max-w-sm p-6 sm:p-8">
-      <h1 className="text-center font-serif text-2xl font-bold text-pine-900">
+      <h1 className="text-center text-2xl font-bold text-pine-900">
         Вход в админку
       </h1>
       <p className="mt-1 text-center text-sm text-pine-500">Питомник «Алексеевский сад»</p>

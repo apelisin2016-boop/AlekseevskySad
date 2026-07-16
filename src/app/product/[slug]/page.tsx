@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/catalog/ProductCard";
+import { BuyPanel } from "@/components/product/BuyPanel";
+import { GrowerNote } from "@/components/product/GrowerNote";
 import { ProductGallery } from "@/components/product/ProductGallery";
-import { VariantPicker } from "@/components/product/VariantPicker";
-import { getProductBySlug } from "@/lib/catalog";
+import { SpecPassport } from "@/components/product/SpecPassport";
+import { Label } from "@/components/ui/Label";
+import { Reveal } from "@/components/ui/Reveal";
+import { getCatalogProducts, getProductBySlug } from "@/lib/catalog";
+import { toCatalogItem } from "@/lib/catalog-filters";
 import { formatPrice } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -16,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProductBySlug(slug);
   if (!product) return {};
   const title = product.nameRu;
-  const description = `${product.nameRu}${product.nameLat ? ` (${product.nameLat})` : ""} — от ${formatPrice(product.priceFrom)} в питомнике «Алексеевский сад», Череповец. Наличие уточняйте по телефону.`;
+  const description = `${product.nameRu}${product.nameLat ? ` (${product.nameLat})` : ""} — от ${formatPrice(product.priceFrom)} в питомнике «${site.name}», ${site.city}. Наличие уточняйте по телефону.`;
   return {
     title,
     description,
@@ -29,10 +35,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function Section({
+  label,
+  heading,
+  children,
+}: {
+  label: string;
+  heading?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-t border-hair-soft">
+      <div className="container-page pb-[88px] pt-[82px]">
+        <Reveal>
+          <Label>{label}</Label>
+          {heading && <h2 className="h2 mb-[30px] mt-3.5">{heading}</h2>}
+          {children}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) notFound();
+  const raw = await getProductBySlug(slug);
+  if (!raw) notFound();
+
+  const product = toCatalogItem(raw);
+
+  const related = (await getCatalogProducts({ category: product.category.slug }))
+    .filter((p) => p.id !== product.id)
+    .slice(0, 3)
+    .map(toCatalogItem);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -50,83 +85,103 @@ export default async function ProductPage({ params }: Props) {
       price: v.price,
       priceCurrency: "RUB",
       availability:
-        v.stockQty > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
+        v.stockQty > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "GardenStore", name: site.name },
     })),
   };
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav aria-label="Хлебные крошки" className="mb-5 text-sm text-pine-500">
-        <Link href="/" className="hover:text-pine-800">Главная</Link>
-        <span aria-hidden="true"> / </span>
-        <Link href="/catalog" className="hover:text-pine-800">Каталог</Link>
-        <span aria-hidden="true"> / </span>
-        <Link href={`/catalog?category=${product.category.slug}`} className="hover:text-pine-800">
-          {product.category.name}
-        </Link>
-      </nav>
-
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <ProductGallery
-          images={product.images.map((i) => ({ id: i.id, url: i.url, alt: i.alt }))}
-          name={product.nameRu}
-        />
-
+      <section className="container-page grid items-start gap-16 pb-[100px] pt-[34px] show:grid-cols-[1.15fr_.85fr]">
         <div>
-          <h1 className="font-serif text-3xl font-bold leading-tight text-pine-900 sm:text-4xl">
-            {product.nameRu}
-          </h1>
-          {product.nameLat && (
-            <p className="mt-1.5 text-lg italic text-pine-500">{product.nameLat}</p>
-          )}
+          <nav
+            aria-label="Хлебные крошки"
+            className="mb-[22px] text-[11px] uppercase tracking-[.14em] text-dim"
+          >
+            <Link href="/catalog" className="transition-colors hover:text-fg">
+              Каталог
+            </Link>
+            <span aria-hidden="true"> / </span>
+            <Link
+              href={`/catalog?kind=${encodeURIComponent(product.kind ?? "")}`}
+              className="transition-colors hover:text-fg"
+            >
+              {product.kind ?? product.category.name}
+            </Link>
+          </nav>
 
-          <div className="mt-6">
-            <VariantPicker
-              productSlug={product.slug}
-              productName={product.nameRu}
-              image={product.images[0]?.url ?? ""}
-              variants={product.variants.map((v) => ({
-                id: v.id,
-                label: v.label,
-                price: v.price,
-                stockQty: v.stockQty,
-              }))}
-            />
-          </div>
-
-          <div className="mt-8 space-y-6">
-            {product.description && (
-              <section>
-                <h2 className="mb-2 font-serif text-xl font-bold text-pine-900">Описание</h2>
-                <p className="whitespace-pre-line leading-relaxed text-pine-800">
-                  {product.description}
-                </p>
-              </section>
-            )}
-            {product.careInfo && (
-              <section className="rounded-2xl bg-pine-50 p-5">
-                <h2 className="mb-2 flex items-center gap-2 font-serif text-xl font-bold text-pine-900">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="text-pine-600">
-                    <path d="M12 22V8M12 8C12 4 9 2 5 2c0 4 3 6 7 6Zm0 4c0-4 3-6 7-6 0 4-3 6-7 6Z" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Посадка и уход
-                </h2>
-                <p className="whitespace-pre-line leading-relaxed text-pine-800">
-                  {product.careInfo}
-                </p>
-              </section>
-            )}
-          </div>
+          <ProductGallery
+            images={product.images.map((i) => ({ id: i.id, url: i.url, alt: i.alt }))}
+            name={product.nameRu}
+          />
         </div>
-      </div>
-    </div>
+
+        <BuyPanel
+          productSlug={product.slug}
+          productName={product.nameRu}
+          nameLat={product.nameLat}
+          kind={product.kind ?? product.category.name}
+          image={product.images[0]?.url ?? ""}
+          variants={product.variants.map((v) => ({
+            id: v.id,
+            label: v.label,
+            price: v.price,
+            stockQty: v.stockQty,
+          }))}
+          winterTemp={product.winterTemp}
+        />
+      </section>
+
+      <Section label="Паспорт растения" heading="Что вы получите">
+        <SpecPassport product={product} />
+      </Section>
+
+      {/* Блок «Размер во времени» (GrowthScale) появится здесь, когда питомник
+          заполнит heightNow/height10y/height20y. Рисовать силуэт по выдуманным
+          высотам нельзя — это главный аргумент карточки, он обязан быть точным. */}
+
+      {product.description && (
+        <Section label="О сорте" heading="Описание">
+          <div className="prose-custom max-w-[760px] whitespace-pre-line">
+            {product.description}
+          </div>
+        </Section>
+      )}
+
+      {product.growerNote && (
+        <Section label="Из практики питомника">
+          <GrowerNote note={product.growerNote} />
+        </Section>
+      )}
+
+      {product.careInfo && (
+        <Section label="Агротехника" heading="Посадка и уход">
+          <div className="prose-custom max-w-[760px] whitespace-pre-line">{product.careInfo}</div>
+        </Section>
+      )}
+
+      {related.length > 0 && (
+        <section className="border-t border-hair-soft">
+          <div className="container-page pb-[88px] pt-[82px]">
+            <Reveal className="mb-[30px]">
+              <Label>Из той же коллекции</Label>
+              <h2 className="h2 mt-3.5">Похожие сорта</h2>
+            </Reveal>
+            <div className="grid gap-[22px] sm:grid-cols-2 show:grid-cols-3">
+              {related.map((p, i) => (
+                <Reveal key={p.id} index={i}>
+                  <ProductCard product={p} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

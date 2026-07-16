@@ -24,6 +24,16 @@ model Category {
   products    Product[]
 }
 
+// Паспорт сорта (дизайн-система «Оранжерея», §8).
+//
+// Поля ниже намеренно необязательные: часть выводится из описаний питомника
+// при сидировании (crownForm, light, soil), а измеряемые факты о росте
+// (heightNow/height10y/height20y, size10y, growthPerYear, winterTemp)
+// заполняет питомник — выдумывать их нельзя. Пока поле пустое,
+// соответствующий блок витрины не показывается.
+//
+// «Вид» (Пихты/Ели/…) здесь не хранится: он однозначно выводится из категории
+// (src/lib/plant-facts.ts), дублировать его в БД незачем.
 model Product {
   id          String           @id @default(cuid())
   slug        String           @unique
@@ -39,6 +49,22 @@ model Product {
   variants    ProductVariant[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
+
+  // Выводится из описаний при сидировании, правится в админке
+  crownForm     String  @default("") // «Шаровидная», «Плакучая на штамбе», …
+  light         String  @default("") // «Солнце, лёгкая полутень»
+  soil          String  @default("") // «Дренированная, слабокислая»
+  hardinessZone String  @default("3–4")
+
+  // Заполняет питомник — измеряемые факты, вывести неоткуда
+  growthPerYear String @default("") // «3–5 см»
+  size10y       String @default("") // «70 × 75 см» — главный аргумент карточки
+  sizeBucket    String @default("") // «до 1 м» | «1–2 м» | «выше 2 м» — фильтр
+  heightNow     Int? // см, текущая высота саженца — для GrowthScale
+  height10y     Int? // см, через 10 лет
+  height20y     Int? // см, через 20 лет
+  winterTemp    Int? // «зимовала при −31 °C»
+  growerNote    String @default("") // заметка о сорте от лица питомника («мы»)
 
   @@index([categoryId])
 }

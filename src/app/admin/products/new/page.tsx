@@ -12,7 +12,7 @@ export default async function AdminNewProductPage() {
       <Link href="/admin/products" className="text-sm text-pine-500 hover:text-pine-800">
         ← К списку товаров
       </Link>
-      <h1 className="mt-2 font-serif text-2xl font-bold text-pine-900">Новый товар</h1>
+      <h1 className="mt-2 text-2xl font-bold text-pine-900">Новый товар</h1>
       <p className="mt-1 text-sm text-pine-500">
         После создания добавьте варианты (размеры/цены) и фотографии.
       </p>

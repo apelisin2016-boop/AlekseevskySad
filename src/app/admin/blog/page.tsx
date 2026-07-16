@@ -10,7 +10,7 @@ export default async function AdminBlogPage() {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-serif text-2xl font-bold text-pine-900">Блог</h1>
+        <h1 className="text-2xl font-bold text-pine-900">Блог</h1>
         <Link href="/admin/blog/new" className="btn-primary px-4 py-2 text-sm">
           + Статья
         </Link>

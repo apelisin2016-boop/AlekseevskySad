@@ -1,180 +1,104 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useCart } from "@/components/cart/CartContext";
-import type { ProductListItem } from "@/lib/catalog";
+import { PlantShot } from "@/components/catalog/PlantShot";
+import { Button } from "@/components/ui/Button";
+import { LatinName } from "@/components/ui/LatinName";
 import { formatPrice } from "@/lib/format";
-import { SITE_CONFIG, telHref } from "@/lib/site";
+import type { CatalogItem } from "@/lib/catalog-filters";
+import { telHref } from "@/lib/site";
 
-function VkIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M13.9 18.2c-6.5 0-10.2-4.4-10.3-11.8h3.3c.1 5.4 2.5 7.7 4.3 8.1V6.4h3.1v4.7c1.8-.2 3.7-2.3 4.4-4.7h3.1c-.5 3-2.7 5.1-4.3 6 1.6.7 4.1 2.5 5 5.8h-3.4c-.7-2.3-2.5-4-4.8-4.3v4.3h-.4Z" />
-    </svg>
-  );
-}
+const SIZES = "(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 400px";
 
-type Props = {
-  product: ProductListItem;
-  // Позволяет секции-витрине («Хиты продаж», «Крупномеры») задать бейдж
-  // явно, а не полагаться только на поле featured в базе.
-  badgeOverride?: string;
-};
-
-export function ProductCard({ product, badgeOverride }: Props) {
+export function ProductCard({ product, priority = false }: { product: CatalogItem; priority?: boolean }) {
   const { addItem, items } = useCart();
-  const image = product.images[0];
-
-  const firstAvailable = product.variants.find((v) => v.stockQty > 0) ?? product.variants[0];
-  const [selectedId, setSelectedId] = useState<string | undefined>(firstAvailable?.id);
   const [added, setAdded] = useState(false);
 
-  const selected = useMemo(
-    () => product.variants.find((v) => v.id === selectedId) ?? firstAvailable,
-    [product.variants, selectedId, firstAvailable]
-  );
-
-  const inCartQty = items.find((i) => i.variantId === selected?.id)?.qty ?? 0;
-  const canAdd = !!selected && selected.stockQty > 0 && inCartQty < selected.stockQty;
-
-  const badge =
-    badgeOverride ??
-    (product.featured
-      ? "ХИТ"
-      : product.nameRu.toLowerCase().includes("штамб")
-        ? "ШТАМБ"
-        : null);
-
-  const badgeClass =
-    badge === "ХИТ"
-      ? "bg-gold-500/95 text-pine-950"
-      : badge === "ПРЕМИУМ"
-        ? "bg-pine-950/90 text-gold-300"
-        : "bg-pine-700/95 text-white";
+  const image = product.images[0];
+  // Выбор размера живёт в карточке товара (BuyPanel). Из сетки добавляем
+  // первый доступный вариант — как в макете: витрина не место для конфигуратора.
+  const variant = product.variants.find((v) => v.stockQty > 0) ?? product.variants[0];
+  const inCartQty = items.find((i) => i.variantId === variant?.id)?.qty ?? 0;
+  const canAdd = !!variant && variant.stockQty > 0 && inCartQty < variant.stockQty;
+  const multiVariant = product.variants.length > 1;
 
   function handleAdd() {
-    if (!selected || !canAdd) return;
+    if (!variant || !canAdd) return;
     addItem({
-      variantId: selected.id,
+      variantId: variant.id,
       productSlug: product.slug,
       productName: product.nameRu,
-      variantLabel: selected.label,
-      price: selected.price,
+      variantLabel: variant.label,
+      price: variant.price,
       image: image?.url ?? "",
-      maxQty: selected.stockQty,
+      maxQty: variant.stockQty,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   }
 
   return (
-    <div className="card group flex flex-col overflow-hidden transition-shadow hover:shadow-soft">
-      <Link
-        href={`/product/${product.slug}`}
-        className="relative block aspect-[4/5] overflow-hidden bg-cream-200"
-        aria-label={product.nameRu}
-      >
-        {image ? (
-          <Image
-            src={image.url}
-            alt={image.alt || product.nameRu}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-contain"
+    <article className="card group flex flex-col overflow-hidden hover:!border-hair hover:bg-night-700 hover:-translate-y-[3px]">
+      <div className="relative">
+        <Link href={`/product/${product.slug}`} aria-label={product.nameRu} className="block">
+          <PlantShot
+            src={image?.url}
+            alt={image?.alt || product.nameRu}
+            sizes={SIZES}
+            priority={priority}
+            className="aspect-[4/5] [&_img]:scale-[1.05] [&_img]:transition-transform [&_img]:duration-[1.6s] [&_img]:ease-expo group-hover:[&_img]:scale-100 [&_svg]:scale-[1.05] [&_svg]:transition-transform [&_svg]:duration-[1.6s] [&_svg]:ease-expo group-hover:[&_svg]:scale-100"
           />
-        ) : (
-          <div className="flex h-full items-center justify-center text-pine-300">Фото скоро</div>
-        )}
+        </Link>
 
-        {!product.inStock && (
-          <span className="badge absolute left-3 top-3 bg-pine-950/70 text-cream-100">
-            Уточняйте по телефону
-          </span>
-        )}
-        {product.inStock && badge && (
-          <span className={`badge absolute left-3 top-3 ${badgeClass}`}>{badge}</span>
-        )}
-        <span className="badge absolute right-3 top-3 bg-white/85 text-pine-800 backdrop-blur-sm">
-          ❄️ Зона 3–4
-        </span>
-      </Link>
+        {/* Бейджа наличия здесь нет намеренно: питомник не ведёт учёт остатков
+            и не может за них поручиться, поэтому витрина не утверждает
+            «в наличии». Единственное честное сообщение о наличии — строка
+            «уточняйте по телефону» ниже. */}
 
-      <div className="flex flex-1 flex-col p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-bark-500">
-          {product.category.name}
-        </p>
-        <div className="min-h-[4.5rem]">
-          <Link href={`/product/${product.slug}`}>
-            <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-pine-900 hover:text-pine-700">
-              {product.nameRu}
-            </h3>
-          </Link>
-          {product.nameLat && (
-            <p className="mt-0.5 text-sm italic text-pine-500">{product.nameLat}</p>
+        <div className="absolute inset-x-3 bottom-3 z-10 translate-y-2 opacity-0 transition-all duration-[.6s] ease-expo group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
+          {canAdd ? (
+            <Button variant="jade" size="sm" wide onClick={handleAdd}>
+              {added ? "Добавлено" : "В корзину"}
+            </Button>
+          ) : (
+            <Button size="sm" wide href={`/product/${product.slug}`}>
+              Смотреть
+            </Button>
           )}
         </div>
+      </div>
 
-        {product.variants.length > 1 && (
-          <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Размер / контейнер">
-            {product.variants.map((v) => {
-              const out = v.stockQty <= 0;
-              const active = selected?.id === v.id;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  disabled={out}
-                  onClick={() => setSelectedId(v.id)}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    active
-                      ? "border-pine-700 bg-pine-700 text-white"
-                      : "border-pine-200 bg-white text-pine-800 hover:border-pine-400"
-                  } ${out ? "cursor-not-allowed opacity-50" : ""}`}
-                >
-                  {v.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
+        <span className="lab">{product.kind ?? product.category.name}</span>
 
-        <div className="mt-3 flex items-baseline justify-between gap-2">
-          <p className="text-lg font-bold text-pine-900">
-            {selected ? formatPrice(selected.price) : formatPrice(product.priceFrom)}
-          </p>
-          <p className="text-right text-xs text-pine-500">
-            Наличие уточняйте{" "}
-            <a href={telHref()} className="font-semibold text-pine-700 hover:underline">
-              по телефону
-            </a>
-          </p>
+        <Link href={`/product/${product.slug}`} className="mt-2">
+          <h3 className="text-[16.5px] font-normal leading-[1.3] tracking-[-.01em] transition-colors duration-500 ease-expo group-hover:text-jade">
+            {product.nameRu}
+          </h3>
+        </Link>
+        {product.nameLat && <LatinName className="mt-0.5 block text-[13px]">{product.nameLat}</LatinName>}
+
+        {/* Главный аргумент карточки — размер через 10 лет. Пока питомник его
+            не дал, показываем контейнер: врать про размер нельзя. */}
+        <div className="num mt-3 text-[12.5px] text-mut">
+          {product.size10y ? `${product.size10y} · ${variant?.label ?? ""}` : (variant?.label ?? "")}
         </div>
 
-        <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={!canAdd}
-            className="btn-primary flex-1 px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {added ? "Добавлено ✓" : selected && selected.stockQty <= 0 ? "Временно недоступно" : "В корзину"}
-          </button>
+        <div className="mt-auto pt-[18px]">
+          <div className="num text-[19px] font-light tracking-[-.02em]">
+            {multiVariant ? "от " : ""}
+            {formatPrice(product.priceFrom)}
+          </div>
           <a
-            href={SITE_CONFIG.contacts.vkUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Написать в ВК"
-            title="Написать в ВК"
-            className="flex items-center justify-center rounded-xl border border-pine-300 px-3 py-2.5 text-pine-700 transition-colors hover:border-pine-500 hover:bg-pine-50"
+            href={telHref()}
+            className="mt-1.5 inline-block text-[12px] text-dim transition-colors duration-500 ease-expo hover:text-jade"
           >
-            <VkIcon />
+            Наличие уточняйте по телефону
           </a>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

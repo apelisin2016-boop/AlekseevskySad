@@ -8,7 +8,9 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-cream-100 pb-20 md:pb-0">
+    // admin-light — светлый скоуп: возвращает кремово-хвойную тему внутри
+    // админки, т.к. публичная витрина переведена на тёмную «Оранжерею».
+    <div className="admin-light min-h-screen pb-20 md:pb-0">
       <AdminNav />
       <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 md:pl-60">
         {children}

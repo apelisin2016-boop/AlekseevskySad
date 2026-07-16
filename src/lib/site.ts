@@ -13,13 +13,26 @@ export const SITE_CONFIG = {
   foundedYear: 2006,
   region: "Вологодская область",
   city: "Череповец",
+  // Падежные формы. Подставлять `region`/`city` в предложные конструкции
+  // напрямую нельзя: получается «в Вологодская область» и «под Череповецом»
+  // (у Череповца выпадает беглая «е»). Русский язык не склеивается конкатенацией.
+  cases: {
+    cityInstrumental: "Череповцом", // под Череповцом
+    cityPrepositional: "Череповце", // в Череповце
+    cityDative: "Череповцу", // по Череповцу
+    regionPrepositional: "Вологодской области", // в Вологодской области
+    regionDative: "Вологодской области", // по Вологодской области
+  },
   // TODO: [УТОЧНЯЕТСЯ] точный формат публикации адреса (д. Борисово или закрытый формат)
   addressDisplay:
     process.env.NEXT_PUBLIC_ADDRESS ?? "Череповец, самовывоз — адрес уточняется по телефону",
   workingHours: process.env.NEXT_PUBLIC_WORK_HOURS ?? "Ежедневно 08:00–20:00",
   workingHoursSchema: "Mo-Su 08:00-20:00",
-  // TODO: [УТОЧНЯЕТСЯ] подпись владельца — «Алексей» или «Алексей Петрович»
-  ownerName: "Алексей",
+  // TODO: [УТОЧНЯЕТСЯ] минимальная температура, при которой коллекция зимовала
+  // без укрытия. Значение взято из макета «Оранжерея» — подтвердите факт:
+  // это публичное утверждение о питомнике, на нём строится вся аргументация
+  // «зона 3–4 по факту, а не по каталогу поставщика».
+  winterMinTemp: 34,
   avitoRating: "5,0",
   avitoReviewsCount: 65,
   contacts: {
@@ -30,14 +43,14 @@ export const SITE_CONFIG = {
 } as const;
 
 // --- Ниже — обратно совместимые алиасы для уже существующих компонентов ---
-// (Header, Footer, VariantPicker, страницы каталога/корзины/контактов,
+// (Header, Footer, страницы каталога/корзины/контактов,
 // LocalBusinessJsonLd и т.д. импортируют именно их).
 // Новый код используйте через SITE_CONFIG напрямую.
 
 export const site = {
   name: SITE_CONFIG.name,
   shortName: SITE_CONFIG.name,
-  description: `Семейный питомник декоративных растений в ${SITE_CONFIG.city}: ели, пихты, сосны, лиственницы, туи и клёны с доставкой по ${SITE_CONFIG.region}. С ${SITE_CONFIG.foundedYear} года.`,
+  description: `Семейный питомник декоративных растений в ${SITE_CONFIG.cases.cityPrepositional}: ели, пихты, сосны, лиственницы, туи и клёны с доставкой по ${SITE_CONFIG.cases.regionDative}. С ${SITE_CONFIG.foundedYear} года.`,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001",
   phone: SITE_CONFIG.contacts.phoneDisplay,
   vkUrl: SITE_CONFIG.contacts.vkUrl,
