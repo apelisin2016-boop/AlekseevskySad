@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
+import { CursorSpot } from "@/components/layout/CursorSpot";
 import { CartProvider } from "@/components/cart/CartContext";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
@@ -69,6 +70,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-sans">
         {/* Определения SVG-плейсхолдера — один раз на документ (см. PlantSprite) */}
         <PlantSprite />
+        {/* Пятно света за курсором — на всём публичном сайте (ТЗ §4) */}
+        <CursorSpot />
         <CartProvider>
           <Header />
           <main className="flex-1">{children}</main>

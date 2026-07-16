@@ -28,11 +28,6 @@ export const SITE_CONFIG = {
     process.env.NEXT_PUBLIC_ADDRESS ?? "Череповец, самовывоз — адрес уточняется по телефону",
   workingHours: process.env.NEXT_PUBLIC_WORK_HOURS ?? "Ежедневно 08:00–20:00",
   workingHoursSchema: "Mo-Su 08:00-20:00",
-  // TODO: [УТОЧНЯЕТСЯ] минимальная температура, при которой коллекция зимовала
-  // без укрытия. Значение взято из макета «Оранжерея» — подтвердите факт:
-  // это публичное утверждение о питомнике, на нём строится вся аргументация
-  // «зона 3–4 по факту, а не по каталогу поставщика».
-  winterMinTemp: 34,
   avitoRating: "5,0",
   avitoReviewsCount: 65,
   contacts: {

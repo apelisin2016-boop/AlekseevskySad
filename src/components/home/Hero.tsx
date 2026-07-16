@@ -36,12 +36,12 @@ function ForestRidge() {
 
 export function Hero({ sortCount }: { sortCount: number }) {
   const artRef = useRef<HTMLDivElement>(null);
-  const spotRef = useRef<HTMLDivElement>(null);
   const years = new Date().getFullYear() - SITE_CONFIG.foundedYear;
 
   useEffect(() => {
-    // Оба жеста — чистая декорация: при reduced-motion не включаем вовсе,
-    // пятно света — только там, где есть настоящий курсор (не на тачскрине).
+    // Параллакс — чистая декорация: при reduced-motion не включаем.
+    // Пятно света за курсором вынесено в глобальный CursorSpot (работает на
+    // всём сайте, а не только здесь).
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let ticking = false;
@@ -56,44 +56,18 @@ export function Hero({ sortCount }: { sortCount: number }) {
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-
-    let onMove: ((e: MouseEvent) => void) | undefined;
-    if (window.matchMedia("(hover: hover)").matches) {
-      onMove = (e: MouseEvent) => {
-        const spot = spotRef.current;
-        if (!spot) return;
-        spot.style.opacity = "1";
-        spot.style.setProperty("--mx", `${e.clientX}px`);
-        spot.style.setProperty("--my", `${e.clientY}px`);
-      };
-      window.addEventListener("mousemove", onMove);
-    }
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (onMove) window.removeEventListener("mousemove", onMove);
-    };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const rail: [string, string][] = [
     [String(sortCount), "сортов в каталоге"],
     [`${years} лет`, "выращиваем на месте"],
-    [`−${SITE_CONFIG.winterMinTemp} °C`, "минимум наших зим"],
+    ["3–4", "зона зимостойкости"],
     [SITE_CONFIG.avitoRating, `Авито · ${SITE_CONFIG.avitoReviewsCount} отзывов`],
   ];
 
   return (
     <section className="relative flex min-h-[88vh] items-center overflow-hidden">
-      {/* Пятно света за курсором */}
-      <div
-        ref={spotRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[1] opacity-0 transition-opacity duration-[1.2s] ease-expo"
-        style={{
-          background:
-            "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(169,205,184,.055), transparent 70%)",
-        }}
-      />
       {/* Тёплое свечение сверху */}
       <div
         aria-hidden="true"
@@ -112,16 +86,14 @@ export function Hero({ sortCount }: { sortCount: number }) {
       </div>
 
       <div className="container-page relative z-[2] py-20">
-        <Label>
-          Питомник · 59.13° N · зона 3–4
-        </Label>
+        <Label>Питомник · 59.13° N · зона 3–4</Label>
         <h1 className="h-hero mb-6 mt-[26px] max-w-[16ch]">
           Коллекция, выращенная <span className="text-jade">на Севере</span>
         </h1>
         <p className="mb-[38px] max-w-[46ch] text-lead text-mut">
-          {sortCount} сортов елей, пихт, сосен и лиственниц. Каждый зимует на нашей площадке
-          под {SITE_CONFIG.cases.cityInstrumental} — без укрытия, при{" "}
-          <span className="num">&minus;{SITE_CONFIG.winterMinTemp}&nbsp;°C</span>.
+          <span className="num">{sortCount}</span> сортов хвойных и лиственных, выращенных на
+          нашей площадке под {SITE_CONFIG.cases.cityInstrumental}. В каталог попадают только те,
+          что зимуют у нас без укрытия.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="jade" href="/catalog">
