@@ -1,32 +1,36 @@
 import type { Config } from "tailwindcss";
 
-// Токены дизайн-системы «Оранжерея» продублированы сюда из globals.css,
-// чтобы работали утилиты (bg-night-800, text-mut, border-hair и т.д.).
+// Токены дизайн-системы «Оранжерея» (обновление 2026: тёплая северная палитра).
+// Значения продублированы сюда из globals.css, чтобы работали утилиты
+// (bg-night-800, text-mut, border-hair и т.д.).
 // Источник правды по значениям — CSS-переменные в globals.css.
+//
+// Имена токенов сохранены прежними намеренно: компоненты не трогаем,
+// меняется только значение. `jade` теперь — песочный акцент #C9A86A.
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        // Фоны — три уровня глубины
+        // Фоны — глубокий хвойно-графитовый, три уровня глубины
         night: {
-          950: "#050807",
-          900: "#070a09",
-          800: "#0c110e",
-          700: "#111814",
+          950: "#0A0E0B",
+          900: "#0D120F",
+          800: "#1A221D",
+          700: "#232D26",
         },
-        // Акцент — нефрит. Единственный цветной.
+        // Акцент — песочный. Единственный цветной.
         jade: {
-          DEFAULT: "#a9cdb8",
-          hi: "#bedcc9",
-          ink: "#0a1410",
+          DEFAULT: "#C9A86A",
+          hi: "#DCC79A",
+          ink: "#0D120F",
         },
-        // Текст
-        fg: "#e9edea",
-        mut: "#8d9994",
-        dim: "#616e69",
+        // Текст — тёплый бумажный и шалфей
+        fg: "#E9E5DA",
+        mut: "#9AA69B",
+        dim: "#6B7568",
         // «Под заказ» — мягкое золото
-        warn: "#d9b47a",
+        warn: "#D9B47A",
         // Разделители и стеклянные поверхности
         hair: "rgba(255,255,255,.10)",
         "hair-soft": "rgba(255,255,255,.06)",
@@ -69,18 +73,18 @@ const config: Config = {
         },
       },
       fontFamily: {
-        // Весь интерфейс
+        // Весь интерфейс — Manrope
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        // ТОЛЬКО латинские названия сортов
-        serif: ["var(--font-lat)", "Georgia", "serif"],
+        // Заголовки и латинские названия сортов — Cormorant
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
       fontSize: {
-        hero: ["clamp(40px, 6.4vw, 92px)", { lineHeight: "1.02", letterSpacing: "-0.035em" }],
-        h1: ["clamp(32px, 4.6vw, 58px)", { lineHeight: "1.04", letterSpacing: "-0.035em" }],
-        h2: ["clamp(22px, 2.8vw, 32px)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
-        h3: ["clamp(20px, 2.4vw, 26px)", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
+        hero: ["clamp(40px, 6.4vw, 88px)", { lineHeight: "1.05", letterSpacing: "-0.01em" }],
+        h1: ["clamp(32px, 4.6vw, 56px)", { lineHeight: "1.08", letterSpacing: "-0.01em" }],
+        h2: ["clamp(24px, 2.8vw, 34px)", { lineHeight: "1.12", letterSpacing: "-0.005em" }],
+        h3: ["clamp(20px, 2.4vw, 26px)", { lineHeight: "1.18", letterSpacing: "0" }],
         lead: "16.5px",
-        price: ["clamp(24px, 3vw, 32px)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        price: ["clamp(24px, 3vw, 32px)", { lineHeight: "1.1", letterSpacing: "0" }],
       },
       maxWidth: {
         content: "1280px",

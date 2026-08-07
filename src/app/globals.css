@@ -4,20 +4,26 @@
 
 /* ═══════════════════════════════════════════════════════════════
    Дизайн-система «Оранжерея» — тёмная тема публичного сайта.
-   Тёмная тема единственная: светлого варианта витрины нет.
-   Админка (/admin) живёт в скоупе .admin-light в конце файла —
-   это внутренний инструмент, премиум-визуал ей не нужен.
+   Обновление 2026: тёплая северная палитра.
+     — база: глубокий хвойно-графитовый (#0D120F)
+     — текст: тёплый бумажный (#E9E5DA), вторичный — шалфей
+     — акцент: песочный (#C9A86A) вместо нефрита
+     — заголовки: Cormorant (антиква), текст: Manrope
+     — кнопки и бейджи: скруглённые (pill) вместо острых углов
+   Имена переменных сохранены: --jade теперь держит песочный —
+   компоненты не трогаем, меняются только значения.
+   Админка (/admin) живёт в скоупе .admin-light в конце файла.
    ═══════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
     color-scheme: dark;
 
-    /* Фоны — три уровня глубины */
-    --night-900: #070a09;
-    --night-800: #0c110e;
-    --night-700: #111814;
-    --night-950: #050807;
+    /* Фоны — три уровня глубины, тёплый графит */
+    --night-900: #0d120f;
+    --night-800: #1a221d;
+    --night-700: #232d26;
+    --night-950: #0a0e0b;
 
     /* Стеклянные поверхности (поверх фото/градиентов) */
     --surface-1: rgba(255, 255, 255, 0.042);
@@ -28,16 +34,17 @@
     --hair-soft: rgba(255, 255, 255, 0.06);
 
     /* Текст */
-    --text: #e9edea;
-    --mut: #8d9994;
-    --dim: #616e69;
+    --text: #e9e5da;
+    --mut: #9aa69b;
+    --dim: #6b7568;
 
-    /* Акцент — нефрит. Единственный цветной. */
-    --jade: #a9cdb8;
-    --jade-2: #bedcc9;
-    --jade-ink: #0a1410;
+    /* Акцент — песочный. Единственный цветной.
+       Имя переменной оставлено --jade для совместимости с компонентами. */
+    --jade: #c9a86a;
+    --jade-2: #dcc79a;
+    --jade-ink: #0d120f;
 
-    /* Служебное: «под заказ». Мягкое золото, не красный и не жёлтый. */
+    /* Служебное: «под заказ». Мягкое золото. */
     --warn: #d9b47a;
 
     /* Одна кривая на весь сайт — от неё ощущение «дорого» */
@@ -49,9 +56,9 @@
     --sec-py: 110px;
 
     /* Типографическая шкала */
-    --fs-hero: clamp(40px, 6.4vw, 92px);
-    --fs-h1: clamp(32px, 4.6vw, 58px);
-    --fs-h2: clamp(22px, 2.8vw, 32px);
+    --fs-hero: clamp(40px, 6.4vw, 88px);
+    --fs-h1: clamp(32px, 4.6vw, 56px);
+    --fs-h2: clamp(24px, 2.8vw, 34px);
     --fs-h3: clamp(20px, 2.4vw, 26px);
     --fs-lead: 16.5px;
     --fs-body: 15px;
@@ -72,7 +79,7 @@
   body {
     background: var(--night-900);
     color: var(--text);
-    font-weight: 300;
+    font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
@@ -105,17 +112,17 @@
   /* Надзаголовок-капс */
   .lab {
     font-size: 10.5px;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--mut);
   }
 
-  /* Латинское название сорта — единственное место для Spectral */
+  /* Латинское название сорта — Cormorant italic */
   .lat {
-    font-family: var(--font-lat), Georgia, serif;
+    font-family: var(--font-serif), Georgia, serif;
     font-style: italic;
-    font-weight: 300;
+    font-weight: 400;
     color: var(--jade);
   }
 
@@ -124,30 +131,34 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Заголовки: тонкий шрифт нужно поджимать */
+  /* Заголовки — антиква (Cormorant), крупно и с воздухом */
   .h-hero {
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-hero);
-    font-weight: 200;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
   }
   .h1 {
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-h1);
-    font-weight: 200;
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
   }
   .h2 {
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-h2);
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.005em;
   }
   .h3 {
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-h3);
-    font-weight: 300;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: 0;
   }
 
   /* ── Зерно: плёночность поверх фото-контейнеров ── */
@@ -168,19 +179,18 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(transparent 60%, rgba(7, 10, 9, 0.35));
+    background: linear-gradient(transparent 60%, rgba(13, 18, 15, 0.35));
   }
 
-  /* ── Кнопки ── */
+  /* ── Кнопки — скруглённые, спокойные ── */
   .btn {
     @apply inline-flex items-center justify-center gap-2.5;
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    padding: 15px 26px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 14px 28px;
     border: 1px solid var(--hair);
-    border-radius: 2px;
+    border-radius: 999px;
     color: var(--text);
     background: var(--surface-1);
     cursor: pointer;
@@ -192,7 +202,7 @@
   }
   .btn:hover {
     background: var(--surface-2);
-    border-color: rgba(169, 205, 184, 0.5);
+    border-color: rgba(201, 168, 106, 0.55);
     transform: translateY(-1px);
   }
   .btn:disabled {
@@ -209,39 +219,39 @@
     border-color: var(--jade-2);
   }
   .btn-sm {
-    padding: 11px 18px;
-    font-size: 10px;
+    padding: 10px 20px;
+    font-size: 12.5px;
   }
   .btn-wide {
     width: 100%;
   }
 
-  /* ── Бейджи ── */
+  /* ── Бейджи — pill ── */
   .badge {
     @apply inline-flex items-center;
     font-size: 9.5px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 6px 10px;
-    border-radius: 2px;
-    background: rgba(7, 10, 9, 0.72);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(13, 18, 15, 0.72);
     backdrop-filter: blur(6px);
     border: 1px solid var(--hair);
   }
   .badge-stock {
     color: var(--jade);
-    border-color: rgba(169, 205, 184, 0.35);
+    border-color: rgba(201, 168, 106, 0.4);
   }
   .badge-order {
     color: var(--warn);
     border-color: rgba(217, 180, 122, 0.32);
   }
 
-  /* ── Поверхности ── */
+  /* ── Поверхности — мягкие углы ── */
   .card {
     background: var(--night-800);
     border: 1px solid var(--hair-soft);
-    border-radius: 3px;
+    border-radius: 12px;
     transition:
       border-color 0.6s var(--ease),
       transform 0.6s var(--ease),
@@ -250,7 +260,7 @@
   .card-glass {
     background: var(--surface-1);
     border: 1px solid var(--hair);
-    border-radius: 3px;
+    border-radius: 12px;
     backdrop-filter: blur(10px);
   }
 
@@ -271,7 +281,7 @@
     font-size: 14px;
     padding: 12px 14px;
     border: 1px solid var(--hair);
-    border-radius: 2px;
+    border-radius: 10px;
     background: var(--surface-1);
     color: var(--text);
     transition:
@@ -283,13 +293,13 @@
   }
   .input:focus {
     outline: none;
-    border-color: rgba(169, 205, 184, 0.5);
+    border-color: rgba(201, 168, 106, 0.55);
     background: var(--surface-2);
   }
   .label {
     @apply mb-2 block;
     font-size: 10.5px;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--mut);
@@ -316,15 +326,17 @@
   }
   .prose-custom h2 {
     @apply mb-3 mt-10;
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-h2);
-    font-weight: 300;
-    letter-spacing: -0.03em;
+    font-weight: 500;
+    letter-spacing: -0.005em;
   }
   .prose-custom h3 {
     @apply mb-2 mt-7;
+    font-family: var(--font-serif), Georgia, serif;
     font-size: var(--fs-h3);
-    font-weight: 300;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: 0;
   }
   .prose-custom p {
     @apply mb-4;
@@ -342,7 +354,7 @@
     @apply list-decimal;
   }
   .prose-custom strong {
-    font-weight: 400;
+    font-weight: 600;
     color: var(--text);
   }
   .prose-custom a {

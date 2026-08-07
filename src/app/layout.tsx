@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Spectral } from "next/font/google";
+import { Manrope, Cormorant } from "next/font/google";
 import { site } from "@/lib/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -12,21 +12,21 @@ import { LocalBusinessJsonLd } from "@/components/seo/LocalBusinessJsonLd";
 import { PlantSprite } from "@/components/catalog/PlantSprite";
 import "./globals.css";
 
-// Два шрифта, больше не нужно (ТЗ §2).
-// Inter Tight — весь интерфейс, базовый вес 300.
-const sans = Inter_Tight({
+// Шрифтовая пара «Оранжереи» (обновление 2026):
+// Manrope — весь интерфейс и текст; Cormorant — заголовки и латинские
+// названия сортов (класс .lat). Два шрифта, больше не нужно.
+const sans = Manrope({
   subsets: ["cyrillic", "latin"],
-  weight: ["200", "300", "400", "500"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-// Spectral — только латинские названия сортов, italic (компонент LatinName).
-const lat = Spectral({
-  subsets: ["latin"],
-  weight: ["300", "400"],
-  style: ["italic"],
-  variable: "--font-lat",
+const serif = Cormorant({
+  subsets: ["cyrillic", "latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
 
@@ -59,14 +59,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // В тон корневому фону — адресная строка мобильного браузера сливается с сайтом
-  themeColor: "#070A09",
+  themeColor: "#0D120F",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className={`${sans.variable} ${lat.variable}`}>
+    <html lang="ru" className={`${sans.variable} ${serif.variable}`}>
       <body className="flex min-h-screen flex-col font-sans">
         {/* Определения SVG-плейсхолдера — один раз на документ (см. PlantSprite) */}
         <PlantSprite />
