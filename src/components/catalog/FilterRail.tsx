@@ -10,9 +10,10 @@ import {
 
 // Настоящие <input type="checkbox">, визуально скрытые (ТЗ §10): фильтры
 // обязаны работать с клавиатуры и читаться скринридером, а не быть div'ами.
+// Обновление 2026: круглые чекбоксы с песочной заливкой.
 function Check() {
   return (
-    <span className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-[2px] border border-hair transition-all duration-[.4s] ease-expo peer-checked:border-jade peer-checked:bg-jade peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-jade">
+    <span className="grid h-[16px] w-[16px] shrink-0 place-items-center rounded-full border border-hair transition-all duration-[.4s] ease-expo peer-checked:border-jade peer-checked:bg-jade peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-jade">
       <svg
         viewBox="0 0 12 12"
         aria-hidden="true"
@@ -68,7 +69,7 @@ export function FilterRail({
   }
 
   return (
-    <aside className="sticky top-[100px] wide:max-show:static wide:max-show:rounded-[3px]">
+    <aside className="sticky top-[100px] wide:max-show:static wide:max-show:rounded-[12px]">
       {groups.map((group, i) => (
         <div key={group.key} className={i === 0 ? "pb-[22px]" : "border-t border-hair-soft py-[22px]"}>
           <h3 className="lab mb-3.5">{group.title}</h3>

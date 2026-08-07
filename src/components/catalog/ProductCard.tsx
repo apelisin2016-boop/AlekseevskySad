@@ -12,6 +12,8 @@ import { telHref } from "@/lib/site";
 
 const SIZES = "(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 400px";
 
+// Карточка сорта (обновление 2026): название антиквой, цена — песочным,
+// мягкие углы. Логика корзины и данных не изменилась.
 export function ProductCard({ product, priority = false }: { product: CatalogItem; priority?: boolean }) {
   const { addItem, items } = useCart();
   const [added, setAdded] = useState(false);
@@ -74,11 +76,11 @@ export function ProductCard({ product, priority = false }: { product: CatalogIte
         <span className="lab">{product.kind ?? product.category.name}</span>
 
         <Link href={`/product/${product.slug}`} className="mt-2">
-          <h3 className="text-[16.5px] font-normal leading-[1.3] tracking-[-.01em] transition-colors duration-500 ease-expo group-hover:text-jade">
+          <h3 className="font-serif text-[20px] font-medium leading-[1.25] transition-colors duration-500 ease-expo group-hover:text-jade">
             {product.nameRu}
           </h3>
         </Link>
-        {product.nameLat && <LatinName className="mt-0.5 block text-[13px]">{product.nameLat}</LatinName>}
+        {product.nameLat && <LatinName className="mt-0.5 block text-[14px]">{product.nameLat}</LatinName>}
 
         {/* Главный аргумент карточки — размер через 10 лет. Пока питомник его
             не дал, показываем контейнер: врать про размер нельзя. */}
@@ -87,13 +89,13 @@ export function ProductCard({ product, priority = false }: { product: CatalogIte
         </div>
 
         <div className="mt-auto pt-[18px]">
-          <div className="num text-[19px] font-light tracking-[-.02em]">
+          <div className="num font-serif text-[22px] font-medium leading-none text-jade">
             {multiVariant ? "от " : ""}
             {formatPrice(product.priceFrom)}
           </div>
           <a
             href={telHref()}
-            className="mt-1.5 inline-block text-[12px] text-dim transition-colors duration-500 ease-expo hover:text-jade"
+            className="mt-2 inline-block text-[12px] text-dim transition-colors duration-500 ease-expo hover:text-jade"
           >
             Наличие уточняйте по телефону
           </a>

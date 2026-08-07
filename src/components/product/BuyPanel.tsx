@@ -25,6 +25,8 @@ function Assurance({ children, icon }: { children: React.ReactNode; icon: React.
   );
 }
 
+// Панель покупки (обновление 2026): название и цена антиквой, варианты —
+// пилюли. Логика выбора варианта и корзины не изменилась.
 export function BuyPanel({
   productSlug,
   productName,
@@ -69,13 +71,13 @@ export function BuyPanel({
   return (
     <div className="show:sticky show:top-[100px]">
       <Label>{kind}</Label>
-      <h1 className="mb-1.5 mt-3 text-[clamp(26px,3.2vw,38px)] font-light leading-[1.12] tracking-[-.03em]">
+      <h1 className="mb-1.5 mt-3 font-serif text-[clamp(30px,3.2vw,42px)] font-medium leading-[1.12]">
         {productName}
       </h1>
-      {nameLat && <LatinName className="mb-[26px] block text-base">{nameLat}</LatinName>}
+      {nameLat && <LatinName className="mb-[26px] block text-lg">{nameLat}</LatinName>}
 
       <div className="flex flex-wrap items-baseline gap-3.5">
-        <span className="num text-[32px] font-extralight tracking-[-.03em]">
+        <span className="num font-serif text-[36px] font-medium leading-none text-jade">
           {selected ? formatPrice(selected.price) : formatPrice(0)}
         </span>
         {/* Утверждений «в наличии — N шт.» здесь нет: питомник не ведёт учёт
@@ -100,7 +102,7 @@ export function BuyPanel({
                   type="button"
                   aria-pressed={activeOpt}
                   onClick={() => setSelectedId(v.id)}
-                  className={`rounded-[2px] border px-4 py-[11px] text-left text-[13px] transition-all duration-500 ease-expo ${
+                  className={`rounded-full border px-5 py-[11px] text-left text-[13px] transition-all duration-500 ease-expo ${
                     activeOpt
                       ? "border-jade bg-jade text-jade-ink"
                       : "border-hair bg-surface-1 text-fg hover:border-jade/50"

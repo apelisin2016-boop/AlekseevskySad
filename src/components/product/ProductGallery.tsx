@@ -9,6 +9,7 @@ type GalleryImage = { id: string; url: string; alt: string };
 // Галерея: вертикальные превью + главный кадр, всё в пропорции 4:5 (ТЗ §3).
 // Превью — настоящие <button> с aria-pressed: работают с клавиатуры (§10).
 // Нет фото — PlantShot сам отдаст SVG-силуэт, отдельная ветка не нужна.
+// Обновление 2026: мягкие углы кадров.
 export function ProductGallery({ images, name }: { images: GalleryImage[]; name: string }) {
   const [active, setActive] = useState(0);
   const current = images[active];
@@ -27,7 +28,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
               aria-pressed={i === active}
               aria-label={`Кадр ${i + 1}`}
               onClick={() => setActive(i)}
-              className={`overflow-hidden rounded-[2px] border transition-colors duration-500 ease-expo max-[640px]:w-16 max-[640px]:shrink-0 ${
+              className={`overflow-hidden rounded-[8px] border transition-colors duration-500 ease-expo max-[640px]:w-16 max-[640px]:shrink-0 ${
                 i === active ? "border-jade" : "border-hair-soft hover:border-hair"
               }`}
             >
@@ -38,7 +39,7 @@ export function ProductGallery({ images, name }: { images: GalleryImage[]; name:
       )}
 
       <div>
-        <figure className="overflow-hidden rounded-[3px] border border-hair">
+        <figure className="overflow-hidden rounded-[12px] border border-hair">
           <PlantShot
             src={current?.url}
             alt={current?.alt || name}
