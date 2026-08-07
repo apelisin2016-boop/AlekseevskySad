@@ -16,7 +16,7 @@ export function Footer() {
     <footer className="border-t border-hair-soft bg-night-950 text-[13px] text-mut">
       <div className="container-page grid gap-10 py-[42px] sm:grid-cols-2 wide:grid-cols-4">
         <div>
-          <p className="text-[15px] uppercase tracking-[.16em] text-fg">{SITE_CONFIG.name}</p>
+          <p className="font-serif text-[21px] font-medium tracking-wide text-fg">{SITE_CONFIG.name}</p>
           <p className="mt-4 max-w-[38ch] leading-relaxed">
             Питомник декоративных растений в {SITE_CONFIG.cases.regionPrepositional}. Ели, пихты, сосны,
             лиственницы, туи и клёны, отобранные по факту зимовки на нашей площадке.

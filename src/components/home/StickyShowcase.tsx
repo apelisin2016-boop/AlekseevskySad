@@ -21,6 +21,7 @@ export type ShowcaseItem = {
 
 // Витрина из ТЗ §6. Слева кадр, который залипает; справа листаются описания;
 // при прокрутке кадр кроссфейдится на соответствующий сорт.
+// Обновление 2026: заголовки антиквой, цена — песочным, мягкие углы кадров.
 //
 // Data-driven: добавить сорт = добавить объект в массив.
 export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
@@ -54,7 +55,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
         {/* Левая колонка: на узких экранах sticky снимается и кадр просто
             встаёт над описаниями обычным потоком (ТЗ §6). */}
         <div className="max-show:hidden show:sticky show:top-[110px]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C] grain">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[12px] border border-hair bg-night-900 grain">
             {items.map((item, i) => (
               <figure
                 key={item.slug}
@@ -97,7 +98,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
             >
               {/* На узких экранах кадр идёт над своим описанием */}
               <div className="mb-6 show:hidden">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C] grain">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[12px] border border-hair bg-night-900 grain">
                   <PlantShot
                     src={item.image}
                     alt={item.nameRu}
@@ -108,7 +109,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
               </div>
 
               <Label>{item.crownForm || "Из коллекции"}</Label>
-              <h3 className="mb-2 mt-4 text-[clamp(26px,3.2vw,40px)] font-light leading-[1.1] tracking-[-.03em]">
+              <h3 className="mb-2 mt-4 font-serif text-[clamp(28px,3.2vw,42px)] font-medium leading-[1.1]">
                 <Link href={`/product/${item.slug}`} className="transition-colors duration-500 ease-expo hover:text-jade">
                   {item.nameRu}
                 </Link>
@@ -123,7 +124,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-5">
-                <span className="num text-2xl font-light tracking-[-.02em]">
+                <span className="num font-serif text-[26px] font-medium text-jade">
                   {formatPrice(item.price)}
                 </span>
                 <Link href={`/product/${item.slug}`} className="btn btn-sm">

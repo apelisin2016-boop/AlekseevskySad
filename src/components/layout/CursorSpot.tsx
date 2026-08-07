@@ -5,8 +5,9 @@ import { useEffect, useRef } from "react";
 
 // Пятно света за курсором (ТЗ §4). Живёт в layout, а не в Hero: жест должен
 // работать на всём публичном сайте, а не только на главной.
+// Обновление 2026: свечение в тон нового акцента — тёплый песочный.
 //
-// Условия включения — из ТЗ: только там, где есть настоящий курсор
+// Условия включения: только там, где есть настоящий курсор
 // (hover:hover — не тачскрин) и только если пользователь не просил убрать
 // анимацию. В админке не показываем: это рабочий инструмент.
 //
@@ -55,7 +56,7 @@ export function CursorSpot() {
       className="pointer-events-none fixed inset-0 z-[1] opacity-0 transition-opacity duration-[1.2s] ease-expo"
       style={{
         background:
-          "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(169,205,184,.055), transparent 70%)",
+          "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(201,168,106,.06), transparent 70%)",
       }}
     />
   );
