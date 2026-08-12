@@ -22,7 +22,7 @@ function ForestRidge() {
   ];
   return (
     <svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="h-full w-full">
-      <g fill="#0E1611">
+      <g fill="#DCE3D6">
         {tiers.map(([x, y, s], i) => (
           <g key={i} transform={`translate(${x},${y}) scale(${s})`}>
             <path d={wing} />
@@ -74,7 +74,7 @@ export function Hero({ sortCount }: { sortCount: number }) {
         className="pointer-events-none absolute -top-[10%] left-1/2 h-screen w-[110vw] -translate-x-1/2"
         style={{
           background:
-            "radial-gradient(50% 44% at 50% 42%, rgba(236,224,190,.11) 0%, rgba(120,170,140,.05) 38%, rgba(7,10,9,0) 72%)",
+            "radial-gradient(50% 44% at 50% 42%, rgba(255,255,255,.85) 0%, rgba(228,235,222,.45) 38%, rgba(241,243,238,0) 72%)",
         }}
       />
       <div

@@ -19,7 +19,7 @@ export function PlantShot({
   className?: string;
 }) {
   return (
-    <div className={cn("grain relative overflow-hidden bg-[#0A0F0C]", className)}>
+    <div className={cn("grain relative overflow-hidden bg-night-950", className)}>
       {src ? (
         <Image
           src={src}

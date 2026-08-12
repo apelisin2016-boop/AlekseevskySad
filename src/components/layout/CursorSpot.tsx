@@ -54,8 +54,10 @@ export function CursorSpot() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[1] opacity-0 transition-opacity duration-[1.2s] ease-expo"
       style={{
+        // На светлой теме «светлее под курсором» — это белая дымка,
+        // а не свечение акцентом: акцент здесь тёмный и пятном не читается.
         background:
-          "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(169,205,184,.055), transparent 70%)",
+          "radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.55), transparent 70%)",
       }}
     />
   );

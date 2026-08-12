@@ -46,7 +46,7 @@ export default async function BlogPage() {
                 className="card group flex h-full flex-col overflow-hidden hover:!border-hair hover:bg-night-700"
               >
                 {post.cover && (
-                  <div className="grain relative aspect-[16/9] overflow-hidden bg-[#0A0F0C]">
+                  <div className="grain relative aspect-[16/9] overflow-hidden bg-night-950">
                     <Image
                       src={post.cover}
                       alt=""

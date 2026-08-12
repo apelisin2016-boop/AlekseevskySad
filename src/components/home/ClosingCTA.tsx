@@ -12,7 +12,7 @@ export function ClosingCTA() {
         className="pointer-events-none absolute -top-[10%] left-1/2 h-full w-[110vw] -translate-x-1/2"
         style={{
           background:
-            "radial-gradient(50% 44% at 50% 42%, rgba(236,224,190,.11) 0%, rgba(120,170,140,.05) 38%, rgba(7,10,9,0) 72%)",
+            "radial-gradient(50% 44% at 50% 42%, rgba(255,255,255,.85) 0%, rgba(228,235,222,.45) 38%, rgba(241,243,238,0) 72%)",
         }}
       />
       <div className="container-page relative z-[2] pb-32 pt-[120px]">

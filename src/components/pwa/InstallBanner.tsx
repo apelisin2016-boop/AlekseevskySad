@@ -61,8 +61,8 @@ export function InstallBanner() {
           aria-hidden="true"
         >
           <svg width="24" height="24" viewBox="0 0 34 34">
-            <path d="M17 6 L10 17 h4 l-5 8 h16 l-5-8 h4 Z" fill="#A9CDB8" />
-            <rect x="15.5" y="25" width="3" height="4" fill="#616E69" />
+            <path d="M17 6 L10 17 h4 l-5 8 h16 l-5-8 h4 Z" fill="#47694F" />
+            <rect x="15.5" y="25" width="3" height="4" fill="#858D7E" />
           </svg>
         </span>
         <div className="min-w-0 flex-1">

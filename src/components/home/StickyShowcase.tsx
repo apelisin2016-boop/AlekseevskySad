@@ -54,7 +54,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
         {/* Левая колонка: на узких экранах sticky снимается и кадр просто
             встаёт над описаниями обычным потоком (ТЗ §6). */}
         <div className="max-show:hidden show:sticky show:top-[110px]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C] grain">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-night-950 grain">
             {items.map((item, i) => (
               <figure
                 key={item.slug}
@@ -97,7 +97,7 @@ export function StickyShowcase({ items }: { items: ShowcaseItem[] }) {
             >
               {/* На узких экранах кадр идёт над своим описанием */}
               <div className="mb-6 show:hidden">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C] grain">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] border border-hair bg-night-950 grain">
                   <PlantShot
                     src={item.image}
                     alt={item.nameRu}

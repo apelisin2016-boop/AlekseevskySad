@@ -76,7 +76,7 @@ export default async function BlogPostPage({ params }: Props) {
         <h1 className="h1 mt-3">{post.title}</h1>
 
         {post.cover && (
-          <div className="grain relative mt-8 aspect-[16/9] overflow-hidden rounded-[3px] border border-hair bg-[#0A0F0C]">
+          <div className="grain relative mt-8 aspect-[16/9] overflow-hidden rounded-[3px] border border-hair bg-night-950">
             <Image
               src={post.cover}
               alt=""

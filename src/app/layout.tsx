@@ -59,7 +59,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // В тон корневому фону — адресная строка мобильного браузера сливается с сайтом
-  themeColor: "#070A09",
+  themeColor: "#F1F3EE",
   width: "device-width",
   initialScale: 1,
 };
