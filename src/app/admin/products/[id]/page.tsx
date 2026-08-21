@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import {
   addVariant,
   deleteImage,
@@ -150,9 +151,14 @@ export default async function AdminEditProductPage({
                 </div>
                 <form action={deleteImage}>
                   <input type="hidden" name="id" value={img.id} />
-                  <button className="w-full py-2 text-xs font-medium text-red-700 hover:bg-red-50">
+                  <ConfirmSubmit
+                    title="Удалить фото?"
+                    description="Файл будет удалён с диска безвозвратно."
+                    confirmLabel="Удалить фото"
+                    className="w-full py-2 text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
                     Удалить фото
-                  </button>
+                  </ConfirmSubmit>
                 </form>
               </div>
             ))}
@@ -185,9 +191,16 @@ export default async function AdminEditProductPage({
           </p>
           <form action={deleteProduct} className="mt-3">
             <input type="hidden" name="id" value={product.id} />
-            <button className="btn bg-red-600 px-4 py-2 text-xs text-white hover:bg-red-700">
+            {/* Раньше удаление срабатывало с первого клика, без вопросов —
+                вместе с вариантами и всеми фото. Теперь спрашиваем. */}
+            <ConfirmSubmit
+              title="Удалить товар?"
+              description={`«${product.nameRu}» будет удалён вместе с вариантами и фотографиями. Действие необратимо. В уже созданных заказах останется снимок названия и цены.`}
+              confirmLabel="Удалить товар"
+              className="btn-primary bg-red-600 px-4 py-2 text-xs hover:bg-red-700"
+            >
               Удалить товар
-            </button>
+            </ConfirmSubmit>
           </form>
         </section>
       </div>

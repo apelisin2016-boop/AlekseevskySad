@@ -44,7 +44,7 @@ export async function createProduct(formData: FormData) {
     data: { ...data, slug: await uniqueSlug(data.nameRu) },
   });
   revalidateCatalog(product.slug);
-  redirect(`/admin/products/${product.id}`);
+  redirect(`/admin/products/${product.id}?ok=created`);
 }
 
 export async function updateProduct(formData: FormData) {
@@ -59,6 +59,9 @@ export async function updateProduct(formData: FormData) {
   await prisma.product.update({ where: { id }, data: { ...data, slug } });
   revalidateCatalog(current.slug);
   revalidateCatalog(slug);
+  // ?ok= — сигнал для ActionToast: показать «Изменения сохранены».
+  // Раньше форма просто перезагружалась, и было непонятно, сработало ли.
+  redirect(`/admin/products/${id}?ok=saved`);
 }
 
 export async function deleteProduct(formData: FormData) {
@@ -77,7 +80,7 @@ export async function deleteProduct(formData: FormData) {
     }
   }
   revalidateCatalog(product.slug);
-  redirect("/admin/products");
+  redirect("/admin/products?ok=deleted");
 }
 
 // ===== Варианты (размер/цена/остаток) =====
