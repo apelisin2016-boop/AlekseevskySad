@@ -31,6 +31,9 @@ export default async function AdminDashboardPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-pine-900">Сводка</h1>
+      <Link href="/admin/marketing" className="mt-3 inline-block font-bold text-pine-900 underline">
+        ВКонтакте · подписчики и статистика постов
+      </Link>
 
       <div className="mt-5 grid grid-cols-3 gap-3">
         {tiles.map((t) => (
